@@ -181,3 +181,23 @@ test('Supabase SQL migrations enforce RLS on every public table and zero unsafe 
   assert.ok(envExample.includes('VITE_SUPABASE_URL='));
   assert.ok(envExample.includes('VITE_SUPABASE_PUBLISHABLE_KEY='));
 });
+
+test('Cloud migration determinism & browser-safe Supabase client guarantees', async () => {
+  const {deterministicUuidFromLocalId, isValidUuid} = await import('../src/services/cloudSync');
+  const existing = '8f14e45f-ceea-467f-a8c1-123456789abc';
+  assert.equal(isValidUuid(existing), true);
+  assert.equal(await deterministicUuidFromLocalId('event', existing), existing);
+
+  const legacyA = await deterministicUuidFromLocalId('event', 'evt-1700000001');
+  const legacyARepeat = await deterministicUuidFromLocalId('event', 'evt-1700000001');
+  const legacyB = await deterministicUuidFromLocalId('event', 'evt-1700000002');
+  assert.equal(isValidUuid(legacyA), true);
+  assert.equal(legacyA, legacyARepeat, 'Repeated migration must yield identical UUID');
+  assert.notEqual(legacyA, legacyB);
+
+  const clientSrc = fs.readFileSync(path.resolve('src/infrastructure/supabase/client.ts'), 'utf8');
+  const syncSrc = fs.readFileSync(path.resolve('src/services/cloudSync.ts'), 'utf8');
+  assert.ok(!clientSrc.toLowerCase().includes('service_role'), 'Client must never reference service_role');
+  assert.ok(!syncSrc.includes('deleteDatabase'), 'Migration must never delete local IndexedDB');
+  assert.ok(syncSrc.includes('filterEligibleForMigration'), 'Migration must filter out Demo Mode records');
+});

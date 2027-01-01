@@ -1110,6 +1110,8 @@ export default function App() {
             language={language}
             settings={settings}
             events={events}
+            memories={memories}
+            wishes={wishes}
             totalMemories={memories.length}
             totalWishes={wishes.length}
             onSaveSettings={handleSaveSettings}

@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, Download, Plus, RotateCcw, Upload} from 'lucide-react';
+import {CloudAccountCard} from '../components/CloudAccountCard';
 import {EXTRA_TRANSLATIONS} from '../i18n/extraTranslations';
 import {formatMonthDay, type TranslationDict} from '../i18n/translations';
 import {
@@ -7,7 +8,14 @@ import {
   exportFullBackup,
   importFullBackup,
 } from '../services/storage';
-import type {AppSettings, BackupPayload, EventRecord, Language, WishItem} from '../types/siku';
+import type {
+  AppSettings,
+  BackupPayload,
+  EventRecord,
+  Language,
+  MemoryItem,
+  WishItem,
+} from '../types/siku';
 import {formatBytes} from '../utils/dateCountdown';
 import {MAX_BACKUP_FILE_BYTES, safeJsonParse} from '../utils/security';
 
@@ -16,6 +24,8 @@ interface AccountViewProps {
   language: Language;
   settings: AppSettings;
   events: EventRecord[];
+  memories?: MemoryItem[];
+  wishes?: WishItem[];
   totalMemories: number;
   totalWishes: number;
   onSaveSettings: (next: AppSettings) => Promise<void>;
@@ -36,6 +46,8 @@ export const AccountView: React.FC<AccountViewProps> = ({
   language,
   settings,
   events,
+  memories = [],
+  wishes = [],
   totalMemories,
   totalWishes,
   onSaveSettings,
@@ -140,6 +152,14 @@ export const AccountView: React.FC<AccountViewProps> = ({
           {notice.text}
         </div>
       )}
+
+      <CloudAccountCard
+        language={language}
+        settings={settings}
+        events={events}
+        memories={memories}
+        wishes={wishes}
+      />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <form
