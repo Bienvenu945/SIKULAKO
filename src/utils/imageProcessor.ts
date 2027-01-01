@@ -8,12 +8,29 @@ export interface ProcessedImageResult {
 }
 
 const MAX_INPUT_BYTES = 20 * 1024 * 1024; // 20 MB before client-side compression
-const ACCEPTED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const ACCEPTED_TYPES = [
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/avif',
+  'image/bmp',
+  'image/heic',
+  'image/heif',
+];
 
 export function isSupportedImageFile(file: File): boolean {
-  if (ACCEPTED_TYPES.includes(file.type.toLowerCase())) return true;
-  if (file.type.startsWith('image/')) return true; // Attempt conversion via canvas
-  return /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name);
+  const mime = (file.type || '').toLowerCase();
+  // Explicitly block SVG uploads to prevent embedded script vectors
+  if (mime === 'image/svg+xml' || /\.svgz?$/i.test(file.name)) {
+    return false;
+  }
+  if (ACCEPTED_TYPES.includes(mime)) return true;
+  if (!mime && /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name)) {
+    return true;
+  }
+  return false;
 }
 
 function loadImageElement(src: string): Promise<HTMLImageElement> {
@@ -108,8 +125,8 @@ export function createDemoArtworkDataUrl(
   title: string,
   subtitle: string,
 ): string {
-  const safeTitle = title.replace(/[<>&"]/g, '');
-  const safeSub = subtitle.replace(/[<>&"]/g, '');
+  const safeTitle = title.replace(/[<>&"']/g, '');
+  const safeSub = subtitle.replace(/[<>&"']/g, '');
 
   const ornament =
     variant === 'orbit'

@@ -208,16 +208,25 @@ export function slugifyName(input: string): string {
 }
 
 export function generateSecureToken(length = 18): string {
+  const safeLength = Math.min(64, Math.max(8, Math.trunc(length)));
   const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-  const bytes = new Uint8Array(length);
-  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-    crypto.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < length; i++) {
-      bytes[i] = Math.floor(Math.random() * 256);
+  const cryptoApi = globalThis.crypto;
+  if (!cryptoApi || typeof cryptoApi.getRandomValues !== 'function') {
+    throw new Error('SECURE_CRYPTO_UNAVAILABLE');
+  }
+  // Rejection sampling eliminates modulo bias
+  const maxValidByte = 256 - (256 % alphabet.length);
+  let result = '';
+  const buffer = new Uint8Array(Math.max(16, safeLength * 2));
+  while (result.length < safeLength) {
+    cryptoApi.getRandomValues(buffer);
+    for (let i = 0; i < buffer.length && result.length < safeLength; i += 1) {
+      if (buffer[i] < maxValidByte) {
+        result += alphabet[buffer[i] % alphabet.length];
+      }
     }
   }
-  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+  return result;
 }
 
 export function buildShareUrl(slug: string, token: string): string {

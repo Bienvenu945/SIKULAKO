@@ -26,9 +26,9 @@ export const SUPPORTED_LANGUAGES: LanguageMeta[] = [
   {
     code: 'sw',
     label: 'SW',
-    nativeName: 'Kiswahili',
+    nativeName: 'Swahili',
     locale: 'sw-CD',
-    regionHint: 'Swahili',
+    regionHint: '',
   },
 ];
 
@@ -534,7 +534,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       editTitle: 'Modifier l’événement',
       subtitle: 'Configurez les informations essentielles de votre célébration personnelle.',
       fullName: 'Nom et prénom',
-      fullNamePlaceholder: 'Ex. Bienvenu KALENGA KAMOY',
+      fullNamePlaceholder: 'Ex. Amara Mwamba',
       eventTitle: 'Intitulé de la célébration',
       eventTitlePlaceholder: 'Ex. Anniversaire',
       day: 'Jour',
@@ -626,7 +626,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       backupRestored: 'Sauvegarde restaurée. Rechargement des données…',
       backupError: 'Fichier de sauvegarde invalide.',
       resetDemoBtn: 'Restaurer la démonstration',
-      resetDemoConfirm: 'Réinitialiser l’événement de démonstration initial (Bienvenu KALENGA KAMOY) ?',
+      resetDemoConfirm: 'Réinitialiser l’espace de démonstration fictif (Amara Mwamba — 18 août) ?',
       privacyLocalNote:
         'Vos photos et votre adresse e-mail restent stockées localement sur cet appareil et ne sont jamais exposées sur un dépôt public.',
     },
@@ -879,7 +879,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       editTitle: 'Edit Event',
       subtitle: 'Configure the essential details for your personal celebration.',
       fullName: 'Full name',
-      fullNamePlaceholder: 'e.g. Bienvenu KALENGA KAMOY',
+      fullNamePlaceholder: 'e.g. Amara Mwamba',
       eventTitle: 'Celebration title',
       eventTitlePlaceholder: 'e.g. Birthday',
       day: 'Day',
@@ -971,7 +971,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       backupRestored: 'Backup restored. Reloading data…',
       backupError: 'Invalid backup file.',
       resetDemoBtn: 'Restore demo event',
-      resetDemoConfirm: 'Restore the original demo event (Bienvenu KALENGA KAMOY)?',
+      resetDemoConfirm: 'Restore the fictional demo space (Amara Mwamba — August 18)?',
       privacyLocalNote:
         'Your photos and email stay stored locally on this device and are never exposed in a public repository.',
     },
@@ -1033,7 +1033,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       'December',
     ],
   },
-  // Swahili de Kolwezi — naturel, chaleureux et adapté au quotidien de Kolwezi / Haut-Katanga
+  // Swahili
   sw: {
     brand: {
       name: 'SIKU LAKO',
@@ -1225,7 +1225,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       editTitle: 'Badilisha tukio',
       subtitle: 'Weka habari za msingi za sherehe yako ya binafsi.',
       fullName: 'Jina na ubini',
-      fullNamePlaceholder: 'Mfano: Bienvenu KALENGA KAMOY',
+      fullNamePlaceholder: 'Mfano: Amara Mwamba',
       eventTitle: 'Jina la sherehe',
       eventTitlePlaceholder: 'Mfano: Siku ya kuzaliwa',
       day: 'Siku',
@@ -1317,7 +1317,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       backupRestored: 'Nakala imerudishwa. Inapakia…',
       backupError: 'Faili hii si nakala sahihi.',
       resetDemoBtn: 'Rudisha tukio la mfano',
-      resetDemoConfirm: 'Urudishe tukio la mfano (Bienvenu KALENGA KAMOY)?',
+      resetDemoConfirm: 'Urudishe nafasi ya mfano (Amara Mwamba — 18 Agosti)?',
       privacyLocalNote:
         'Picha zako na barua pepe yako zinabaki kwenye kifaa chako tu na hazichapishwi popote.',
     },

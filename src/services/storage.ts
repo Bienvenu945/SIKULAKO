@@ -3,21 +3,28 @@ import type {
   BackupPayload,
   EventRecord,
   MemoryItem,
+  WishItem,
 } from '../types/siku';
-import {DEFAULT_CUSTOM_THEME} from '../theme/themes';
+import {DEFAULT_CUSTOM_THEME, PRESET_THEMES} from '../theme/themes';
 import {generateSecureToken} from '../utils/dateCountdown';
-import {createDemoArtworkDataUrl} from '../utils/imageProcessor';
+import {validateBackupPayload} from '../utils/security';
 
 const DB_NAME = 'siku_lako_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 const STORE_EVENTS = 'events';
 const STORE_MEMORIES = 'memories';
+const STORE_WISHES = 'wishes';
 const STORE_SETTINGS = 'settings';
 
 const SETTINGS_KEY = 'app_settings';
 
-export const DEMO_EVENT_ID = 'demo-bienvenu-kalenga';
+export const DEMO_EVENT_ID = 'demo-amara-mwamba';
+
+const DEMO_AVATAR_URL = '/src/assets/images/amara_avatar_1798827089545.jpg';
+const DEMO_DINNER_URL = '/src/assets/images/amara_memory_dinner_1798827091727.jpg';
+const DEMO_HORIZON_URL = '/src/assets/images/amara_memory_horizon_1798827092065.jpg';
+const DEMO_BOUQUET_URL = '/src/assets/images/amara_memory_bouquet_1798827091612.jpg';
 
 function openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -30,6 +37,10 @@ function openDB(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORE_MEMORIES)) {
         const memStore = db.createObjectStore(STORE_MEMORIES, {keyPath: 'id'});
         memStore.createIndex('by_event', 'eventId', {unique: false});
+      }
+      if (!db.objectStoreNames.contains(STORE_WISHES)) {
+        const wishStore = db.createObjectStore(STORE_WISHES, {keyPath: 'id'});
+        wishStore.createIndex('by_event', 'eventId', {unique: false});
       }
       if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
         db.createObjectStore(STORE_SETTINGS, {keyPath: 'key'});
@@ -105,20 +116,24 @@ export function buildDemoEvent(): EventRecord {
   const nowIso = new Date().toISOString();
   return {
     id: DEMO_EVENT_ID,
-    slug: 'bienvenu-kalenga',
-    fullName: 'Bienvenu KALENGA KAMOY',
+    slug: 'amara-mwamba',
+    firstName: 'Amara',
+    lastName: 'Mwamba',
+    fullName: 'Amara Mwamba',
     eventTitle: 'Anniversaire',
-    eventMonth: 1,
-    eventDay: 4,
-    birthYear: null,
+    eventMonth: 8,
+    eventDay: 18,
+    birthYear: 1996,
     personalMessage:
-      'Chaque nouvelle année est une page lumineuse à écrire avec gratitude, courage et ceux que l’on aime. Merci de faire partie de ce moment.',
+      'Chaque 18 août est une pause précieuse pour célébrer la santé, la paix et les rencontres qui donnent du sens à l’année.',
     language: 'fr',
     timezone: 'Africa/Lubumbashi',
-    coverMode: 'official',
+    profilePhotoDataUrl: DEMO_AVATAR_URL,
+    coverMode: 'custom',
+    customCoverDataUrl: DEMO_HORIZON_URL,
     share: {
       enabled: true,
-      token: 'SL2027demoKlwz',
+      token: 'SLdemoAmara818',
       viewOnly: true,
       allowDownload: false,
       revokedTokens: [],
@@ -141,68 +156,100 @@ export function buildDemoMemories(eventId: string): MemoryItem[] {
   const nowIso = new Date().toISOString();
   const items: Array<{
     id: string;
-    variant: 'orbit' | 'horizon' | 'monogram';
+    url: string;
     title: string;
-    subtitle: string;
     description: string;
     date: string;
     category: MemoryItem['category'];
   }> = [
     {
       id: `${eventId}-mem-1`,
-      variant: 'orbit',
-      title: 'Édition Officielle',
-      subtitle: 'Visuel de démonstration',
+      url: DEMO_DINNER_URL,
+      title: 'Dîner sous les lanternes',
       description:
-        'Carte graphique officielle SIKU LAKO. Remplacez-la ou ajoutez vos propres photographies personnelles depuis votre appareil.',
-      date: '2027-01-04',
+        'Une soirée calme autour d’une table éclairée aux bougies, entre rires simples et conversations tardives.',
+      date: '2026-08-18',
       category: 'celebration',
     },
     {
       id: `${eventId}-mem-2`,
-      variant: 'horizon',
-      title: 'Nouveau Chapitre',
-      subtitle: 'Kolwezi · Exemple',
+      url: DEMO_HORIZON_URL,
+      title: 'Horizon calme',
       description:
-        'Illustration de démonstration clairement identifiée. Aucune photographie personnelle n’est publiée sans votre autorisation.',
-      date: '2026-01-04',
-      category: 'milestone',
+        'Fin de journée face au lac, le ciel teinté de bleu nuit et d’argent avant une nouvelle année.',
+      date: '2025-08-18',
+      category: 'travel',
     },
     {
       id: `${eventId}-mem-3`,
-      variant: 'monogram',
-      title: 'Instants Précieux',
-      subtitle: 'Modèle de galerie',
+      url: DEMO_BOUQUET_URL,
+      title: 'Matin d’août',
       description:
-        'Aperçu de la mise en page plein écran et du diaporama. Importez plusieurs photos JPG, PNG ou WebP pour enrichir cet espace.',
-      date: '2025-01-04',
-      category: 'friends',
+        'Fleurs blanches dans le verre fumé pour marquer le début d’un nouveau chapitre avec gratitude.',
+      date: '2024-08-18',
+      category: 'milestone',
     },
   ];
 
-  return items.map((item, idx) => {
-    const art = createDemoArtworkDataUrl(item.variant, item.title, item.subtitle);
-    return {
-      id: item.id,
+  return items.map((item, idx) => ({
+    id: item.id,
+    eventId,
+    title: item.title,
+    description: item.description,
+    date: item.date,
+    category: item.category,
+    order: idx,
+    mimeType: 'image/jpeg',
+    fileSizeBytes: 0,
+    width: 1200,
+    height: 900,
+    dataUrl: item.url,
+    thumbnailUrl: item.url,
+    allowShare: true,
+    allowDownload: false,
+    isDemo: true,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  }));
+}
+
+export function buildDemoWishes(eventId: string): WishItem[] {
+  const now = Date.now();
+  return [
+    {
+      id: `${eventId}-wish-1`,
       eventId,
-      title: item.title,
-      description: item.description,
-      date: item.date,
-      category: item.category,
-      order: idx,
-      mimeType: 'image/svg+xml',
-      fileSizeBytes: art.length,
-      width: 960,
-      height: 680,
-      dataUrl: art,
-      thumbnailUrl: art,
-      allowShare: true,
-      allowDownload: false,
+      authorName: 'Nadia K.',
+      relationship: 'Famille · Exemple',
+      message:
+        'Que ce 18 août ouvre une année lumineuse, sereine et pleine de beaux projets accomplis.',
+      visible: true,
       isDemo: true,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-    };
-  });
+      createdAt: new Date(now - 1000 * 60 * 60 * 48).toISOString(),
+    },
+    {
+      id: `${eventId}-wish-2`,
+      eventId,
+      authorName: 'David L.',
+      relationship: 'Ami · Exemple',
+      message:
+        'Très bel anniversaire Amara ! Merci pour ton calme, ton écoute et ton énergie positive.',
+      visible: true,
+      isDemo: true,
+      createdAt: new Date(now - 1000 * 60 * 60 * 20).toISOString(),
+    },
+    {
+      id: `${eventId}-wish-3`,
+      eventId,
+      authorName: 'Keren B.',
+      relationship: 'Collègue · Exemple',
+      message:
+        'Pleins succès pour cette nouvelle année et encore beaucoup de moments mémorables autour de toi.',
+      visible: true,
+      isDemo: true,
+      createdAt: new Date(now - 1000 * 60 * 60 * 5).toISOString(),
+    },
+  ];
 }
 
 export function buildDefaultSettings(): AppSettings {
@@ -213,9 +260,9 @@ export function buildDefaultSettings(): AppSettings {
     customTheme: {...DEFAULT_CUSTOM_THEME},
     onboardingCompleted: false,
     owner: {
-      displayName: 'Espace de démonstration',
+      displayName: 'Espace personnel',
       email: '',
-      city: 'Kolwezi',
+      city: '',
       createdAt: new Date().toISOString(),
     },
   };
@@ -226,13 +273,25 @@ function normalizeSettings(raw: Partial<AppSettings> | undefined, fallbackEventI
   if (!raw) {
     return {...base, activeEventId: fallbackEventId};
   }
+  const validPresetIds = new Set<string>(PRESET_THEMES.map((p) => p.id));
+  const rawThemeId = raw.themeId;
+  const safeThemeId =
+    rawThemeId === 'custom' || (rawThemeId && validPresetIds.has(rawThemeId))
+      ? rawThemeId
+      : 'midnight-titanium';
+
+  const safeCustomTheme =
+    raw.customTheme && raw.customTheme.mode === 'dark'
+      ? {...DEFAULT_CUSTOM_THEME, ...raw.customTheme, mode: 'dark' as const}
+      : {...DEFAULT_CUSTOM_THEME};
+
   return {
     ...base,
     ...raw,
     activeEventId: raw.activeEventId || fallbackEventId,
     language: raw.language || base.language,
-    themeId: raw.themeId || base.themeId,
-    customTheme: raw.customTheme ? {...DEFAULT_CUSTOM_THEME, ...raw.customTheme} : base.customTheme,
+    themeId: safeThemeId,
+    customTheme: safeCustomTheme,
     onboardingCompleted: Boolean(raw.onboardingCompleted),
     owner: raw.owner ? {...base.owner, ...raw.owner} : base.owner,
   };
@@ -241,10 +300,12 @@ function normalizeSettings(raw: Partial<AppSettings> | undefined, fallbackEventI
 export async function initializeAndLoadAll(): Promise<{
   events: EventRecord[];
   memories: MemoryItem[];
+  wishes: WishItem[];
   settings: AppSettings;
 }> {
   let events = await idbGetAll<EventRecord>(STORE_EVENTS);
   let memories = await idbGetAll<MemoryItem>(STORE_MEMORIES);
+  let wishes = await idbGetAll<WishItem>(STORE_WISHES);
   const storedSettings = await idbGet<{key: string; value: Partial<AppSettings>}>(
     STORE_SETTINGS,
     SETTINGS_KEY,
@@ -253,12 +314,17 @@ export async function initializeAndLoadAll(): Promise<{
   if (events.length === 0) {
     const demoEvent = buildDemoEvent();
     const demoMemories = buildDemoMemories(demoEvent.id);
+    const demoWishes = buildDemoWishes(demoEvent.id);
     await idbPut(STORE_EVENTS, demoEvent);
     for (const mem of demoMemories) {
       await idbPut(STORE_MEMORIES, mem);
     }
+    for (const wish of demoWishes) {
+      await idbPut(STORE_WISHES, wish);
+    }
     events = [demoEvent];
     memories = demoMemories;
+    wishes = demoWishes;
   }
 
   let settings = normalizeSettings(storedSettings?.value, events[0].id);
@@ -268,7 +334,8 @@ export async function initializeAndLoadAll(): Promise<{
   await saveSettings(settings);
 
   memories.sort((a, b) => a.order - b.order);
-  return {events, memories, settings};
+  wishes.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return {events, memories, wishes, settings};
 }
 
 export async function saveEvent(event: EventRecord): Promise<void> {
@@ -276,10 +343,18 @@ export async function saveEvent(event: EventRecord): Promise<void> {
 }
 
 export async function deleteEventAndMemories(eventId: string): Promise<void> {
-  const allMem = await idbGetAll<MemoryItem>(STORE_MEMORIES);
+  const [allMem, allWishes] = await Promise.all([
+    idbGetAll<MemoryItem>(STORE_MEMORIES),
+    idbGetAll<WishItem>(STORE_WISHES),
+  ]);
   for (const m of allMem) {
     if (m.eventId === eventId) {
       await idbDelete(STORE_MEMORIES, m.id);
+    }
+  }
+  for (const w of allWishes) {
+    if (w.eventId === eventId) {
+      await idbDelete(STORE_WISHES, w.id);
     }
   }
   await idbDelete(STORE_EVENTS, eventId);
@@ -299,6 +374,14 @@ export async function deleteMemory(memoryId: string): Promise<void> {
   await idbDelete(STORE_MEMORIES, memoryId);
 }
 
+export async function saveWish(wish: WishItem): Promise<void> {
+  await idbPut(STORE_WISHES, wish);
+}
+
+export async function deleteWish(wishId: string): Promise<void> {
+  await idbDelete(STORE_WISHES, wishId);
+}
+
 export async function saveSettings(settings: AppSettings): Promise<void> {
   await idbPut(STORE_SETTINGS, {key: SETTINGS_KEY, value: settings});
 }
@@ -306,69 +389,76 @@ export async function saveSettings(settings: AppSettings): Promise<void> {
 export async function resetDemoData(): Promise<{
   events: EventRecord[];
   memories: MemoryItem[];
+  wishes: WishItem[];
   settings: AppSettings;
 }> {
   const demoEvent = buildDemoEvent();
   demoEvent.share.token = generateSecureToken(16);
   const demoMemories = buildDemoMemories(demoEvent.id);
+  const demoWishes = buildDemoWishes(demoEvent.id);
   const settings = buildDefaultSettings();
 
   await idbClear(STORE_EVENTS);
   await idbClear(STORE_MEMORIES);
+  await idbClear(STORE_WISHES);
   await idbPut(STORE_EVENTS, demoEvent);
   for (const m of demoMemories) {
     await idbPut(STORE_MEMORIES, m);
   }
+  for (const w of demoWishes) {
+    await idbPut(STORE_WISHES, w);
+  }
   await saveSettings(settings);
-  return {events: [demoEvent], memories: demoMemories, settings};
+  return {events: [demoEvent], memories: demoMemories, wishes: demoWishes, settings};
 }
 
 export async function exportFullBackup(): Promise<BackupPayload> {
-  const [events, memories, stored] = await Promise.all([
+  const [events, memories, wishes, stored] = await Promise.all([
     idbGetAll<EventRecord>(STORE_EVENTS),
     idbGetAll<MemoryItem>(STORE_MEMORIES),
+    idbGetAll<WishItem>(STORE_WISHES),
     idbGet<{key: string; value: AppSettings}>(STORE_SETTINGS, SETTINGS_KEY),
   ]);
   return {
     app: 'SIKU_LAKO',
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: new Date().toISOString(),
     settings: stored?.value ?? buildDefaultSettings(),
     events,
     memories,
+    wishes,
   };
 }
 
-export async function importFullBackup(payload: BackupPayload): Promise<{
+export async function importFullBackup(payload: unknown): Promise<{
   events: EventRecord[];
   memories: MemoryItem[];
+  wishes: WishItem[];
   settings: AppSettings;
 }> {
-  if (
-    !payload ||
-    payload.app !== 'SIKU_LAKO' ||
-    !Array.isArray(payload.events) ||
-    !Array.isArray(payload.memories) ||
-    payload.events.length === 0
-  ) {
-    throw new Error('INVALID_BACKUP');
-  }
+  const validated = validateBackupPayload(payload);
+  const safeWishes = validated.wishes ?? [];
   await idbClear(STORE_EVENTS);
   await idbClear(STORE_MEMORIES);
-  for (const ev of payload.events) {
+  await idbClear(STORE_WISHES);
+  for (const ev of validated.events) {
     await idbPut(STORE_EVENTS, ev);
   }
-  for (const mem of payload.memories) {
+  for (const mem of validated.memories) {
     await idbPut(STORE_MEMORIES, mem);
   }
-  const safeSettings: AppSettings = payload.settings ?? buildDefaultSettings();
-  if (!payload.events.some((e) => e.id === safeSettings.activeEventId)) {
-    safeSettings.activeEventId = payload.events[0].id;
+  for (const w of safeWishes) {
+    await idbPut(STORE_WISHES, w);
+  }
+  const safeSettings: AppSettings = normalizeSettings(validated.settings, validated.events[0].id);
+  if (!validated.events.some((e) => e.id === safeSettings.activeEventId)) {
+    safeSettings.activeEventId = validated.events[0].id;
   }
   await saveSettings(safeSettings);
   return {
-    events: payload.events,
-    memories: payload.memories.sort((a, b) => a.order - b.order),
+    events: validated.events,
+    memories: validated.memories.sort((a, b) => a.order - b.order),
+    wishes: safeWishes.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     settings: safeSettings,
   };
 }

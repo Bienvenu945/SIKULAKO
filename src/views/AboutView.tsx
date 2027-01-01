@@ -1,8 +1,7 @@
 import React from 'react';
-import {Mail} from 'lucide-react';
+import {ArrowUpRight, Mail} from 'lucide-react';
+import pkg from '../../package.json';
 import {BrandMark} from '../components/BrandMark';
-import {OfficialCoverArt} from '../components/OfficialCoverArt';
-import {EXTRA_TRANSLATIONS} from '../i18n/extraTranslations';
 import type {TranslationDict} from '../i18n/translations';
 import type {Language} from '../types/siku';
 
@@ -11,145 +10,218 @@ interface AboutViewProps {
   language: Language;
 }
 
-const OFFICIAL_PALETTE = [
-  {name: 'Midnight Blue', hex: '#071426'},
-  {name: 'Deep Navy', hex: '#102B49'},
-  {name: 'Titanium Silver', hex: '#D9E0E7'},
-  {name: 'Light Titanium', hex: '#A9B5C2'},
-  {name: 'Silver White', hex: '#F2F5F8'},
-];
+const ABOUT_COPY: Record<
+  Language,
+  {
+    intro: string;
+    philosophyTitle: string;
+    philosophyBody: string;
+    featuresTitle: string;
+    features: Array<{name: string; detail: string}>;
+    productTitle: string;
+    appLabel: string;
+    versionLabel: string;
+    creatorLabel: string;
+    languagesLabel: string;
+    licenseLabel: string;
+    licenseValue: string;
+    linksLabel: string;
+    appUrlLabel: string;
+    repoUrlLabel: string;
+  }
+> = {
+  fr: {
+    intro:
+      'Un espace personnel pensé pour attendre, célébrer et conserver chaque anniversaire avec sobriété.',
+    philosophyTitle: 'Philosophie',
+    philosophyBody:
+      'Un anniversaire mérite mieux qu’une simple alerte sur un calendrier. SIKU LAKO réunit le temps qui rapproche, les souvenirs qui restent et les mots des proches dans une interface calme, privée et conçue pour durer.',
+    featuresTitle: 'Fonctionnalités essentielles',
+    features: [
+      {name: 'Compte à rebours', detail: 'Calcul en temps réel et renouvellement annuel automatique.'},
+      {name: 'Souvenirs personnels', detail: 'Galerie privée stockée directement sur votre appareil.'},
+      {name: 'Personnalisation', detail: 'Thèmes clairs, sombres ou sur mesure, et trois langues.'},
+      {name: 'Partage', detail: 'Lien autonome, code QR téléchargeable, carte 9:16 et mur de vœux.'},
+      {name: 'Expérience anniversaire', detail: 'Mode célébration dédié le jour venu.'},
+    ],
+    productTitle: 'Informations du produit',
+    appLabel: 'Application',
+    versionLabel: 'Version',
+    creatorLabel: 'Créateur',
+    languagesLabel: 'Langues',
+    licenseLabel: 'Licence',
+    licenseValue: 'Non spécifiée (dépôt personnel)',
+    linksLabel: 'Ressources',
+    appUrlLabel: 'sikulako.vercel.app',
+    repoUrlLabel: 'GitHub · Bienvenu945/SIKULAKO',
+  },
+  en: {
+    intro:
+      'A personal space crafted to anticipate, celebrate, and keep every birthday with quiet elegance.',
+    philosophyTitle: 'Philosophy',
+    philosophyBody:
+      'A birthday deserves more than a fleeting calendar reminder. SIKU LAKO brings together the countdown ahead, the memories you cherish, and notes from loved ones in a calm, private interface built to endure.',
+    featuresTitle: 'Core features',
+    features: [
+      {name: 'Countdown', detail: 'Live timezone-aware clock with automatic annual renewal.'},
+      {name: 'Personal memories', detail: 'Private gallery kept directly on your device.'},
+      {name: 'Personalization', detail: 'Light, dark, and custom themes across three languages.'},
+      {name: 'Sharing', detail: 'Self-contained link, downloadable QR code, 9:16 card, and wishes wall.'},
+      {name: 'Birthday experience', detail: 'Dedicated celebration view when the day arrives.'},
+    ],
+    productTitle: 'Product details',
+    appLabel: 'Application',
+    versionLabel: 'Version',
+    creatorLabel: 'Creator',
+    languagesLabel: 'Languages',
+    licenseLabel: 'License',
+    licenseValue: 'Unspecified (personal repository)',
+    linksLabel: 'Resources',
+    appUrlLabel: 'sikulako.vercel.app',
+    repoUrlLabel: 'GitHub · Bienvenu945/SIKULAKO',
+  },
+  sw: {
+    intro:
+      'Nafasi ya kibinafsi iliyoundwa kusubiri, kusherehekea na kuhifadhi kila siku ya kuzaliwa kwa utulivu.',
+    philosophyTitle: 'Falsafa',
+    philosophyBody:
+      'Siku ya kuzaliwa inastahili zaidi ya ukumbusho wa kawaida wa kalenda. SIKU LAKO inaunganisha muda uliobaki, kumbukumbu zako na ujumbe wa wapendwa ndani ya kiolesura tulivu na cha siri.',
+    featuresTitle: 'Huduma muhimu',
+    features: [
+      {name: 'Kihesabu siku', detail: 'Hesabu ya muda halisi na kurudia kila mwaka peke yake.'},
+      {name: 'Kumbukumbu binafsi', detail: 'Picha zako zinahifadhiwa moja kwa moja kwenye kifaa chako.'},
+      {name: 'Ubinafsishaji', detail: 'Mandhari za mwanga, giza au rangi zako, na lugha tatu.'},
+      {name: 'Kushiriki', detail: 'Kiungo kinachojitegemea, QR ya kupakua, kadi 9:16 na ukuta wa matakwa.'},
+      {name: 'Sherehe', detail: 'Mwonekano maalum wa sherehe siku ikifika.'},
+    ],
+    productTitle: 'Maelezo ya bidhaa',
+    appLabel: 'Programu',
+    versionLabel: 'Toleo',
+    creatorLabel: 'Mbunifu',
+    languagesLabel: 'Lugha',
+    licenseLabel: 'Leseni',
+    licenseValue: 'Haijaainishwa (hazina binafsi)',
+    linksLabel: 'Viungo',
+    appUrlLabel: 'sikulako.vercel.app',
+    repoUrlLabel: 'GitHub · Bienvenu945/SIKULAKO',
+  },
+};
 
 export const AboutView: React.FC<AboutViewProps> = ({t, language}) => {
-  const tx = EXTRA_TRANSLATIONS[language];
+  const copy = ABOUT_COPY[language];
+  const appVersion = typeof pkg.version === 'string' && pkg.version ? pkg.version : '0.0.0';
 
   return (
-    <div className="siku-enter space-y-10">
-      <section className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
-        <div className="flex flex-col justify-center space-y-5 lg:col-span-7">
-          <p className="text-xs tracking-[0.14em] text-[var(--sl-text-muted)]">
-            {t.about.versionLabel}
-            <span className="mx-2 opacity-40" aria-hidden="true">
-              ·
-            </span>
-            {t.brand.tagline}
-          </p>
-          <h1 className="sl-h1 text-[var(--sl-text)]">{t.about.title}</h1>
-          <p className="max-w-xl text-base leading-relaxed text-[var(--sl-text-muted)]">
-            {t.about.missionBody}
-          </p>
-
-          <div className="siku-surface mt-2 rounded-2xl p-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <p className="text-xs text-[var(--sl-text-muted)]">{t.about.creatorLabel}</p>
-                <p className="font-display mt-1 text-2xl font-semibold text-[var(--sl-text)]">
-                  {t.about.creatorName}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[var(--sl-text-muted)]">{t.about.contactLabel}</p>
-                <a
-                  href={`mailto:${t.about.creatorEmail}`}
-                  className="mt-1.5 inline-flex items-center gap-2 text-sm font-medium text-[var(--sl-text)] underline decoration-[var(--sl-border-strong)] underline-offset-4 transition-opacity hover:opacity-80"
-                >
-                  <Mail className="h-4 w-4 shrink-0" />
-                  <span className="break-all">{t.about.creatorEmail}</span>
-                </a>
-              </div>
-            </div>
+    <article className="siku-enter mx-auto max-w-3xl space-y-12 md:space-y-14">
+      {/* A. Identité */}
+      <header className="space-y-5 border-b border-[var(--sl-border)] pb-10">
+        <div className="flex items-center gap-4">
+          <div className="siku-glass-primary flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-[var(--sl-text)]">
+            <BrandMark size={28} />
+          </div>
+          <div>
+            <h1 className="font-display text-3xl font-bold tracking-[0.06em] text-[var(--sl-text)] sm:text-4xl">
+              SIKU LAKO
+            </h1>
+            <p className="mt-1 text-sm text-[var(--sl-text-muted)]">{t.brand.tagline}</p>
           </div>
         </div>
+        <p className="max-w-xl text-base leading-relaxed text-[var(--sl-text-muted)] md:text-lg">
+          {copy.intro}
+        </p>
+      </header>
 
-        <div className="lg:col-span-5">
-          <div className="siku-surface h-full overflow-hidden rounded-3xl p-2">
-            <OfficialCoverArt
-              title="SIKU LAKO"
-              subtitle="Your day. Your moment."
-              compact
-              className="h-full min-h-[260px] w-full rounded-[20px]"
-            />
-          </div>
-        </div>
+      {/* B. Philosophie */}
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold text-[var(--sl-text)]">
+          {copy.philosophyTitle}
+        </h2>
+        <p className="max-w-2xl text-[15px] leading-relaxed text-[var(--sl-text-muted)]">
+          {copy.philosophyBody}
+        </p>
       </section>
 
-      {/* Brand Mark & Self-Hosted Fonts */}
-      <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="siku-surface flex items-start gap-5 rounded-3xl p-6 md:p-8">
-          <div
-            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl"
-            style={{
-              backgroundColor: 'var(--sl-accent)',
-              color: 'var(--sl-accent-contrast)',
-            }}
-          >
-            <BrandMark size={34} />
-          </div>
-          <div className="space-y-1.5">
-            <h2 className="sl-h3 text-[var(--sl-text)]">{tx.identityTitle}</h2>
-            <p className="text-sm leading-relaxed text-[var(--sl-text-muted)]">
-              {tx.identityBody}
-            </p>
-          </div>
-        </div>
-
-        <div className="siku-surface space-y-2 rounded-3xl p-6 md:p-8">
-          <h2 className="sl-h3 text-[var(--sl-text)]">{tx.fontsNoteTitle}</h2>
-          <p className="text-sm leading-relaxed text-[var(--sl-text-muted)]">
-            {tx.fontsNoteBody}
-          </p>
-        </div>
-      </section>
-
+      {/* C. Fonctionnalités essentielles — compact hairline list */}
       <section className="space-y-4">
-        <h2 className="sl-h2 text-[var(--sl-text)]">{t.about.paletteTitle}</h2>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
-          {OFFICIAL_PALETTE.map((swatch) => (
-            <div key={swatch.hex} className="siku-surface-soft overflow-hidden rounded-2xl">
-              <div
-                className="h-20 w-full border-b border-[var(--sl-border)]"
-                style={{backgroundColor: swatch.hex}}
-                aria-hidden="true"
-              />
-              <div className="p-3">
-                <p className="text-xs font-medium text-[var(--sl-text)]">{swatch.name}</p>
-                <p className="font-mono-num mt-0.5 text-xs text-[var(--sl-text-muted)]">
-                  {swatch.hex}
-                </p>
-              </div>
-            </div>
+        <h2 className="font-display text-lg font-semibold text-[var(--sl-text)]">
+          {copy.featuresTitle}
+        </h2>
+        <ul className="siku-solid divide-y divide-[var(--sl-border)] rounded-3xl px-6 py-1">
+          {copy.features.map((item) => (
+            <li
+              key={item.name}
+              className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+            >
+              <span className="font-display text-sm font-semibold text-[var(--sl-text)] whitespace-nowrap">
+                {item.name}
+              </span>
+              <span className="text-sm text-[var(--sl-text-muted)] sm:text-right">
+                {item.detail}
+              </span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="siku-surface space-y-4 rounded-3xl p-6 md:p-8">
-          <h2 className="sl-h2 text-[var(--sl-text)]">{t.about.techTitle}</h2>
-          <ul className="space-y-3 text-sm leading-relaxed text-[var(--sl-text-muted)]">
-            {t.about.techItems.map((item) => (
-              <li key={item} className="flex items-start gap-2.5">
-                <span
-                  className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--sl-accent)]"
-                  aria-hidden="true"
-                />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="siku-surface space-y-4 rounded-3xl p-6 md:p-8">
-          <h2 className="sl-h2 text-[var(--sl-text)]">{t.about.privacyTitle}</h2>
-          <p className="text-sm leading-relaxed text-[var(--sl-text-muted)]">
-            {t.about.privacyBody}
-          </p>
-          <div className="border-t border-[var(--sl-border)] pt-4">
-            <p className="text-xs text-[var(--sl-text-muted)]">{t.about.languagesTitle}</p>
-            <p className="mt-1 text-sm font-medium text-[var(--sl-text)]">
-              Français · English · Swahili
-            </p>
+      {/* D. Informations du produit — understated real metadata */}
+      <section className="space-y-4 border-t border-[var(--sl-border)] pt-10">
+        <h2 className="font-display text-lg font-semibold text-[var(--sl-text)]">
+          {copy.productTitle}
+        </h2>
+        <dl className="divide-y divide-[var(--sl-border)] text-sm">
+          <InfoRow label={copy.appLabel} value="SIKU LAKO" />
+          <InfoRow label={copy.versionLabel} value={appVersion} mono />
+          <InfoRow label={copy.languagesLabel} value="Français · English · Swahili" />
+          <InfoRow label={copy.licenseLabel} value={copy.licenseValue} />
+          <div className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <dt className="text-[var(--sl-text-muted)]">{copy.creatorLabel}</dt>
+            <dd className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--sl-text)]">
+              <span className="font-medium">{t.about.creatorName}</span>
+              <a
+                href={`mailto:${t.about.creatorEmail}`}
+                className="inline-flex items-center gap-1.5 text-xs text-[var(--sl-text-muted)] underline decoration-[var(--sl-border-strong)] underline-offset-4 transition-colors hover:text-[var(--sl-text)]"
+              >
+                <Mail className="h-3.5 w-3.5 shrink-0" />
+                <span>{t.about.creatorEmail}</span>
+              </a>
+            </dd>
           </div>
-        </div>
+          <div className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <dt className="text-[var(--sl-text-muted)]">{copy.linksLabel}</dt>
+            <dd className="flex flex-wrap items-center gap-4">
+              <a
+                href="https://sikulako.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--sl-text)] underline decoration-[var(--sl-border-strong)] underline-offset-4 transition-opacity hover:opacity-75"
+              >
+                <span>{copy.appUrlLabel}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+              </a>
+              <a
+                href="https://github.com/Bienvenu945/SIKULAKO"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--sl-text)] underline decoration-[var(--sl-border-strong)] underline-offset-4 transition-opacity hover:opacity-75"
+              >
+                <span>{copy.repoUrlLabel}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+              </a>
+            </dd>
+          </div>
+        </dl>
       </section>
-    </div>
+    </article>
   );
 };
+
+const InfoRow: React.FC<{label: string; value: string; mono?: boolean}> = ({
+  label,
+  value,
+  mono = false,
+}) => (
+  <div className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+    <dt className="text-[var(--sl-text-muted)]">{label}</dt>
+    <dd className={`text-[var(--sl-text)] ${mono ? 'font-mono-num' : ''}`}>{value}</dd>
+  </div>
+);

@@ -1,11 +1,12 @@
 import React from 'react';
-import {ArrowRight, Palette, UserPlus} from 'lucide-react';
+import {ArrowRight, ArrowUpRight, Palette, UserPlus} from 'lucide-react';
 import {LanguageSelector} from '../components/LanguageSelector';
 import {OfficialCoverArt} from '../components/OfficialCoverArt';
 import {PWAInstallButton} from '../components/PWAInstallButton';
 import {EXTRA_TRANSLATIONS} from '../i18n/extraTranslations';
 import {formatMonthDay, type TranslationDict} from '../i18n/translations';
 import type {AppView, CountdownResult, EventRecord, Language} from '../types/siku';
+import {pad2} from '../utils/dateCountdown';
 
 interface HomeViewProps {
   t: TranslationDict;
@@ -14,8 +15,11 @@ interface HomeViewProps {
   activeEvent: EventRecord;
   countdown: CountdownResult;
   memoryCount: number;
+  wishCount?: number;
+  demoModeActive?: boolean;
   onNavigate: (view: AppView) => void;
   onStartOnboarding: () => void;
+  onEnterDemo: () => void;
   onPreviewGuest: () => void;
 }
 
@@ -26,186 +30,252 @@ export const HomeView: React.FC<HomeViewProps> = ({
   activeEvent,
   countdown,
   memoryCount,
+  wishCount = 0,
+  demoModeActive = false,
   onNavigate,
   onStartOnboarding,
+  onEnterDemo,
   onPreviewGuest,
 }) => {
   const tx = EXTRA_TRANSLATIONS[language];
   const formattedDate = formatMonthDay(activeEvent.eventDay, activeEvent.eventMonth, language);
 
   return (
-    <div className="siku-enter space-y-16 md:space-y-24">
-      {/* Split Hero — balanced items-stretch, no stat boxes inside left column */}
+    <div className="siku-enter space-y-12 md:space-y-16">
+      {/* Asymmetric Editorial Hero */}
       <section className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="flex flex-col justify-center lg:col-span-7">
-          <p className="text-xs font-medium tracking-[0.14em] text-[var(--sl-text-muted)]">
-            {t.home.kicker}
-            <span className="mx-2 opacity-40" aria-hidden="true">
-              ·
-            </span>
-            {t.brand.tagline}
-          </p>
+        <div className="flex flex-col justify-between gap-8 lg:col-span-7 lg:py-4">
+          <div className="space-y-5">
+            <p className="text-xs font-medium tracking-[0.14em] text-[var(--sl-text-muted)]">
+              {t.brand.name}
+              <span className="mx-2 opacity-40" aria-hidden="true">
+                ·
+              </span>
+              {t.brand.tagline}
+            </p>
 
-          <h1 className="sl-h1 mt-5 text-[var(--sl-text)]">{t.home.heroHeadline}</h1>
+            <h1 className="sl-h1 text-[var(--sl-text)]">{t.home.heroHeadline}</h1>
 
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-[var(--sl-text-muted)] md:text-lg">
-            {t.home.heroLead}
-          </p>
+            <p className="max-w-lg text-base leading-relaxed text-[var(--sl-text-muted)]">
+              {t.home.heroLead}
+            </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={onStartOnboarding}
-              className="siku-btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold whitespace-nowrap"
-            >
-              <UserPlus className="h-4 w-4 shrink-0" />
-              <span>{tx.setupMySpace}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={activeEvent.isDemo ? onStartOnboarding : () => onNavigate('countdown')}
+                className="siku-btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold whitespace-nowrap"
+              >
+                {activeEvent.isDemo ? (
+                  <>
+                    <UserPlus className="h-4 w-4 shrink-0" />
+                    <span>{tx.setupMySpace}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{t.home.openCountdown}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
+                  </>
+                )}
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('countdown')}
-              className="siku-btn-secondary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-medium whitespace-nowrap"
-            >
-              <span>{t.home.ctaPrimary}</span>
-              <ArrowRight className="h-4 w-4 shrink-0" />
-            </button>
+              <button
+                type="button"
+                onClick={activeEvent.isDemo ? () => onNavigate('countdown') : onStartOnboarding}
+                className="siku-btn-secondary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-medium whitespace-nowrap"
+              >
+                <span>{activeEvent.isDemo ? t.home.ctaPrimary : tx.setupMySpace}</span>
+                {activeEvent.isDemo && <ArrowRight className="h-4 w-4 shrink-0" />}
+              </button>
 
-            <PWAInstallButton t={t} variant="button" />
+              <PWAInstallButton t={t} variant="button" />
+            </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4 pt-2">
+          {/* Quiet language, theme & demo controls anchored to baseline */}
+          <div className="flex flex-wrap items-center gap-4 border-t border-[var(--sl-border)] pt-5">
             <LanguageSelector value={language} onChange={onLanguageChange} variant="compact" />
             <button
               type="button"
               onClick={() => onNavigate('themes')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-medium text-[var(--sl-text-muted)] underline decoration-[var(--sl-border-strong)] underline-offset-4 transition-colors hover:text-[var(--sl-text)]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium text-[var(--sl-text-muted)] transition-colors hover:text-[var(--sl-text)] whitespace-nowrap"
             >
-              <Palette className="h-3.5 w-3.5" />
+              <Palette className="h-3.5 w-3.5 shrink-0" />
               <span>{tx.navThemes}</span>
+            </button>
+            {!demoModeActive && (
+              <button
+                type="button"
+                onClick={onEnterDemo}
+                className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium text-[var(--sl-text-muted)] underline decoration-[var(--sl-border-strong)] underline-offset-4 transition-colors hover:text-[var(--sl-text)] whitespace-nowrap"
+              >
+                <span>{tx.demoMode.openBtn}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Right Showcase: Glass Primary frame with live embedded countdown lens */}
+        <div className="lg:col-span-5">
+          <button
+            type="button"
+            onClick={() => onNavigate('countdown')}
+            className="siku-glass-primary siku-glass-interactive group relative block h-full min-h-[340px] w-full overflow-hidden rounded-[28px] p-2 text-left lg:min-h-[440px]"
+            aria-label={t.home.openCountdown}
+          >
+            <div className="relative h-full min-h-[324px] w-full overflow-hidden rounded-[20px] lg:min-h-[424px]">
+              <OfficialCoverArt
+                coverMode={activeEvent.coverMode}
+                customCoverDataUrl={activeEvent.customCoverDataUrl}
+                title={activeEvent.fullName}
+                subtitle={`${activeEvent.eventTitle} · ${formattedDate}`}
+                className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+              />
+
+              {/* Subtle floating Liquid Glass live counter overlay */}
+              <div className="siku-glass-primary absolute right-3 bottom-3 left-3 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:right-4 sm:bottom-4 sm:left-4">
+                <div>
+                  <p className="text-[11px] font-medium text-[var(--sl-text-muted)]">
+                    {countdown.isBirthdayToday
+                      ? t.countdown.birthday.itsToday
+                      : t.home.statCountdownLabel}
+                  </p>
+                  <div className="font-mono-num mt-0.5 flex items-baseline gap-2 text-[var(--sl-text)]">
+                    <span className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                      {countdown.isBirthdayToday ? '00' : pad2(countdown.days)}
+                    </span>
+                    <span className="text-xs text-[var(--sl-text-muted)]">
+                      {countdown.isBirthdayToday ? '!' : t.home.statDaysValue}
+                    </span>
+                    {!countdown.isBirthdayToday && (
+                      <span className="text-xs text-[var(--sl-text-muted)]">
+                        {pad2(countdown.hours)}:{pad2(countdown.minutes)}:{pad2(countdown.seconds)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--sl-border)] bg-[var(--sl-subtle-tint)] text-[var(--sl-text)] transition-transform group-hover:translate-x-0.5">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      {/* Secondary Asymmetric Editorial Band — Solid Reading Surface + Hairline Index */}
+      <section className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+        {/* Active Profile & Personal Note (Tier 4 Solid Surface for max readability) */}
+        <div className="siku-solid flex flex-col justify-between gap-6 rounded-3xl p-6 md:p-8 lg:col-span-7">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--sl-text-muted)]">
+              <span>{t.home.activeEventHeading}</span>
+              <span aria-hidden="true">·</span>
+              <span>{formattedDate}</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono-num">{activeEvent.timezone}</span>
+              {activeEvent.isDemo && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-[var(--sl-accent)]">{t.common.demoLabel}</span>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center gap-4">
+              {activeEvent.profilePhotoDataUrl && (
+                <img
+                  src={activeEvent.profilePhotoDataUrl}
+                  alt={activeEvent.fullName}
+                  referrerPolicy="no-referrer"
+                  className="h-12 w-12 shrink-0 rounded-full border border-[var(--sl-border-strong)] object-cover"
+                />
+              )}
+              <h2 className="sl-h2 text-[var(--sl-text)]">{activeEvent.fullName}</h2>
+            </div>
+
+            {activeEvent.personalMessage && (
+              <p className="max-w-xl pt-1 text-sm leading-relaxed text-[var(--sl-text-muted)] md:text-[15px]">
+                « {activeEvent.personalMessage} »
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--sl-border)] pt-5">
+            <button
+              type="button"
+              onClick={onPreviewGuest}
+              className="text-xs font-medium text-[var(--sl-text-muted)] underline decoration-[var(--sl-border-strong)] underline-offset-4 transition-colors hover:text-[var(--sl-text)]"
+            >
+              {t.home.ctaGuestPreview}
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('countdown')}
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--sl-text)] transition-opacity hover:opacity-75 whitespace-nowrap"
+            >
+              <span>{t.home.openCountdown}</span>
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
           </div>
         </div>
 
-        <div className="lg:col-span-5">
-          <div className="siku-surface h-full overflow-hidden rounded-3xl p-2">
-            <OfficialCoverArt
-              coverMode={activeEvent.coverMode}
-              customCoverDataUrl={activeEvent.customCoverDataUrl}
-              title={activeEvent.fullName}
-              subtitle={`${activeEvent.eventTitle} · ${formattedDate}`}
-              className="h-full min-h-[310px] w-full rounded-[20px] lg:min-h-[430px]"
+        {/* Hairline Editorial Navigation Index (zero card cloning) */}
+        <div className="siku-glass-subtle flex flex-col justify-center rounded-3xl px-6 py-2 md:px-7 lg:col-span-5">
+          <div className="divide-y divide-[var(--sl-border)]">
+            <EditorialRow
+              index="01"
+              title={t.nav.countdown}
+              meta={`${formattedDate} · ${countdown.targetYear}`}
+              onClick={() => onNavigate('countdown')}
+            />
+            <EditorialRow
+              index="02"
+              title={t.nav.memories}
+              meta={`${memoryCount}`}
+              onClick={() => onNavigate('memories')}
+            />
+            <EditorialRow
+              index="03"
+              title={`${t.nav.share} · ${tx.navWishes}`}
+              meta={
+                wishCount > 0
+                  ? `${wishCount} ${tx.wishes.countLabel}`
+                  : activeEvent.share.enabled
+                    ? t.common.enabled
+                    : t.common.disabled
+              }
+              onClick={() => onNavigate('share')}
             />
           </div>
-        </div>
-      </section>
-
-      {/* Full-width 4-column summary strip directly below hero split */}
-      <section className="grid grid-cols-2 gap-6 border-y border-[var(--sl-border)] py-8 md:grid-cols-4 md:gap-8">
-        <div>
-          <p className="text-xs text-[var(--sl-text-muted)]">{t.home.statCountdownLabel}</p>
-          <p className="font-mono-num mt-2 text-2xl font-semibold text-[var(--sl-text)] md:text-3xl">
-            {countdown.isBirthdayToday ? '00' : countdown.days}
-            <span className="ml-1.5 font-sans text-sm font-normal text-[var(--sl-text-muted)]">
-              {countdown.isBirthdayToday ? t.countdown.birthday.itsToday : t.home.statDaysValue}
-            </span>
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-[var(--sl-text-muted)]">{t.home.statMemoriesLabel}</p>
-          <p className="font-mono-num mt-2 text-2xl font-semibold text-[var(--sl-text)] md:text-3xl">
-            {memoryCount}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-[var(--sl-text-muted)]">{t.home.statLanguagesLabel}</p>
-          <p className="mt-2 text-2xl font-semibold text-[var(--sl-text)] md:text-3xl">
-            3
-            <span className="ml-2 text-xs font-normal text-[var(--sl-text-muted)]">
-              FR · EN · SW
-            </span>
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-[var(--sl-text-muted)]">{t.home.statShareLabel}</p>
-          <p className="mt-2 text-base font-medium text-[var(--sl-text)] md:text-lg">
-            {activeEvent.share.enabled ? t.common.enabled : t.common.disabled}
-          </p>
-          <button
-            type="button"
-            onClick={onPreviewGuest}
-            className="mt-1 text-xs text-[var(--sl-accent)] underline underline-offset-4 transition-opacity hover:opacity-80"
-          >
-            {t.home.ctaGuestPreview}
-          </button>
-        </div>
-      </section>
-
-      {/* Active Event Editorial Row (with honest demo distinction) */}
-      <section className="siku-surface flex flex-col justify-between gap-6 rounded-3xl p-6 md:flex-row md:items-center md:p-8">
-        <div className="space-y-2">
-          <p className="text-xs text-[var(--sl-text-muted)]">
-            {t.home.activeEventHeading}
-            {activeEvent.isDemo && (
-              <>
-                <span className="mx-2 opacity-40" aria-hidden="true">
-                  ·
-                </span>
-                <span>{t.common.demoLabel}</span>
-              </>
-            )}
-          </p>
-          <h2 className="sl-h2 text-[var(--sl-text)]">{activeEvent.fullName}</h2>
-          <p className="text-sm text-[var(--sl-text-muted)]">
-            {formattedDate}
-            <span className="mx-2 opacity-40" aria-hidden="true">
-              ·
-            </span>
-            {activeEvent.timezone}
-          </p>
-          {activeEvent.isDemo && (
-            <p className="max-w-xl pt-1 text-xs text-[var(--sl-text-muted)]">
-              {tx.demoSpaceNote}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigate('memories')}
-            className="siku-btn-secondary inline-flex min-h-[44px] items-center justify-center rounded-xl px-5 py-2.5 text-sm font-medium whitespace-nowrap"
-          >
-            {t.nav.memories}
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('countdown')}
-            className="siku-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold whitespace-nowrap"
-          >
-            <span>{t.home.openCountdown}</span>
-            <ArrowRight className="h-4 w-4 shrink-0" />
-          </button>
-        </div>
-      </section>
-
-      {/* Three-step editorial guide */}
-      <section className="space-y-8 pb-4">
-        <h2 className="sl-h2 text-[var(--sl-text)]">{t.home.howTitle}</h2>
-        <div className="grid grid-cols-1 gap-8 border-t border-[var(--sl-border)] pt-8 md:grid-cols-3">
-          <article className="space-y-3">
-            <h3 className="sl-h3 text-[var(--sl-text)]">{t.home.step1Title}</h3>
-            <p className="text-sm leading-relaxed text-[var(--sl-text-muted)]">{t.home.step1Desc}</p>
-          </article>
-          <article className="space-y-3">
-            <h3 className="sl-h3 text-[var(--sl-text)]">{t.home.step2Title}</h3>
-            <p className="text-sm leading-relaxed text-[var(--sl-text-muted)]">{t.home.step2Desc}</p>
-          </article>
-          <article className="space-y-3">
-            <h3 className="sl-h3 text-[var(--sl-text)]">{t.home.step3Title}</h3>
-            <p className="text-sm leading-relaxed text-[var(--sl-text-muted)]">{t.home.step3Desc}</p>
-          </article>
         </div>
       </section>
     </div>
   );
 };
+
+interface EditorialRowProps {
+  index: string;
+  title: string;
+  meta: string;
+  onClick: () => void;
+}
+
+const EditorialRow: React.FC<EditorialRowProps> = ({index, title, meta, onClick}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="group flex min-h-[76px] w-full items-center justify-between gap-4 py-4 text-left transition-colors"
+  >
+    <div className="flex items-baseline gap-4 min-w-0">
+      <span className="font-mono-num text-xs text-[var(--sl-text-muted)]">{index}.</span>
+      <div className="min-w-0">
+        <p className="font-display text-base font-semibold text-[var(--sl-text)] truncate group-hover:opacity-80">
+          {title}
+        </p>
+        <p className="font-mono-num mt-0.5 text-xs text-[var(--sl-text-muted)] truncate">{meta}</p>
+      </div>
+    </div>
+    <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--sl-text-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--sl-text)]" />
+  </button>
+);

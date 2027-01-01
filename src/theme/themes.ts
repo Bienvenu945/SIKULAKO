@@ -71,7 +71,7 @@ export const PRESET_THEMES: PresetThemeDefinition[] = [
     id: 'midnight-titanium',
     nameKey: 'midnight-titanium',
     mode: 'dark',
-    swatches: ['#071426', '#102B49', '#D9E0E7', '#A9B5C2'],
+    swatches: ['#071426', '#133258', '#DCE4EC', '#9EB0C4'],
     palette: {
       id: 'midnight-titanium',
       mode: 'dark',
@@ -80,212 +80,213 @@ export const PRESET_THEMES: PresetThemeDefinition[] = [
       surface: 'rgba(16, 43, 73, 0.56)',
       surfaceElevated: 'rgba(20, 50, 86, 0.72)',
       surfaceSoft: 'rgba(16, 43, 73, 0.34)',
-      border: 'rgba(217, 224, 231, 0.14)',
-      borderStrong: 'rgba(217, 224, 231, 0.34)',
-      text: '#F2F5F8',
-      textMuted: '#A9B5C2',
-      accent: '#D9E0E7',
-      accentHover: '#F2F5F8',
+      border: 'rgba(220, 228, 236, 0.14)',
+      borderStrong: 'rgba(220, 228, 236, 0.36)',
+      text: '#F3F6FA',
+      textMuted: '#A7B6C8',
+      accent: '#DCE4EC',
+      accentHover: '#FFFFFF',
       accentContrast: '#071426',
-      headerBg: 'rgba(7, 20, 38, 0.84)',
-      overlayBg: 'rgba(7, 20, 38, 0.82)',
-      coverStart: '#173A63',
-      coverMid: '#102B49',
+      headerBg: 'rgba(7, 20, 38, 0.76)',
+      overlayBg: 'rgba(5, 14, 28, 0.8)',
+      coverStart: '#1A4270',
+      coverMid: '#0F2A48',
       coverEnd: '#071426',
-      coverStroke: '#D9E0E7',
-      coverText: '#F2F5F8',
-      coverMuted: '#A9B5C2',
-      shadow: '0 18px 45px -24px rgba(2, 8, 18, 0.65)',
-    },
-  },
-  {
-    id: 'ivory-light',
-    nameKey: 'ivory-light',
-    mode: 'light',
-    swatches: ['#F6F4EF', '#FFFFFF', '#132A46', '#616E7C'],
-    palette: {
-      id: 'ivory-light',
-      mode: 'light',
-      bg: '#F6F4EF',
-      bgAccent: '#E7E2D7',
-      surface: 'rgba(255, 255, 255, 0.86)',
-      surfaceElevated: '#FFFFFF',
-      surfaceSoft: 'rgba(255, 255, 255, 0.62)',
-      border: 'rgba(19, 42, 70, 0.11)',
-      borderStrong: 'rgba(19, 42, 70, 0.28)',
-      text: '#132238',
-      textMuted: '#5C6978',
-      accent: '#132A46',
-      accentHover: '#0A1A2E',
-      accentContrast: '#F8FAFC',
-      headerBg: 'rgba(246, 244, 239, 0.88)',
-      overlayBg: 'rgba(19, 34, 56, 0.56)',
-      coverStart: '#ECE7DC',
-      coverMid: '#DFD8CA',
-      coverEnd: '#CEC5B4',
-      coverStroke: '#132A46',
-      coverText: '#132238',
-      coverMuted: '#4A596A',
-      shadow: '0 16px 40px -24px rgba(19, 34, 56, 0.18)',
-    },
-  },
-  {
-    id: 'arctic-silver',
-    nameKey: 'arctic-silver',
-    mode: 'light',
-    swatches: ['#F1F4F8', '#FFFFFF', '#1D4E7A', '#586777'],
-    palette: {
-      id: 'arctic-silver',
-      mode: 'light',
-      bg: '#F1F4F8',
-      bgAccent: '#DCE6F2',
-      surface: 'rgba(255, 255, 255, 0.88)',
-      surfaceElevated: '#FFFFFF',
-      surfaceSoft: 'rgba(255, 255, 255, 0.65)',
-      border: 'rgba(15, 34, 58, 0.11)',
-      borderStrong: 'rgba(29, 78, 122, 0.34)',
-      text: '#0F223A',
-      textMuted: '#566575',
-      accent: '#1D4E7A',
-      accentHover: '#153C60',
-      accentContrast: '#FFFFFF',
-      headerBg: 'rgba(241, 244, 248, 0.88)',
-      overlayBg: 'rgba(15, 34, 58, 0.58)',
-      coverStart: '#E8EEF5',
-      coverMid: '#D6E2EE',
-      coverEnd: '#C1D1E2',
-      coverStroke: '#1D4E7A',
-      coverText: '#0F223A',
-      coverMuted: '#465A70',
-      shadow: '0 16px 40px -24px rgba(15, 34, 58, 0.16)',
+      coverStroke: '#DCE4EC',
+      coverText: '#F3F6FA',
+      coverMuted: '#A7B6C8',
+      shadow: '0 20px 48px -24px rgba(2, 8, 18, 0.72)',
     },
   },
   {
     id: 'obsidian-champagne',
     nameKey: 'obsidian-champagne',
     mode: 'dark',
-    swatches: ['#0E1116', '#181D25', '#E6D3B3', '#9EA7B3'],
+    swatches: ['#0C0E13', '#23201E', '#E8D4B0', '#B5AA96'],
     palette: {
       id: 'obsidian-champagne',
       mode: 'dark',
-      bg: '#0E1116',
-      bgAccent: '#23242A',
-      surface: 'rgba(24, 29, 37, 0.78)',
-      surfaceElevated: 'rgba(32, 38, 49, 0.86)',
-      surfaceSoft: 'rgba(24, 29, 37, 0.48)',
-      border: 'rgba(230, 211, 179, 0.14)',
-      borderStrong: 'rgba(230, 211, 179, 0.36)',
-      text: '#F4F5F7',
-      textMuted: '#A1AAB6',
-      accent: '#E6D3B3',
-      accentHover: '#F1E3CB',
-      accentContrast: '#14171D',
-      headerBg: 'rgba(14, 17, 22, 0.86)',
-      overlayBg: 'rgba(10, 12, 16, 0.84)',
-      coverStart: '#23262E',
-      coverMid: '#181C23',
-      coverEnd: '#0E1116',
-      coverStroke: '#E6D3B3',
-      coverText: '#F4F5F7',
-      coverMuted: '#B8B0A0',
-      shadow: '0 18px 45px -24px rgba(0, 0, 0, 0.72)',
-    },
-  },
-  {
-    id: 'mineral-sage',
-    nameKey: 'mineral-sage',
-    mode: 'light',
-    swatches: ['#F3F6F4', '#FFFFFF', '#265445', '#5A6D65'],
-    palette: {
-      id: 'mineral-sage',
-      mode: 'light',
-      bg: '#F3F6F4',
-      bgAccent: '#DFEAE3',
-      surface: 'rgba(255, 255, 255, 0.88)',
-      surfaceElevated: '#FFFFFF',
-      surfaceSoft: 'rgba(255, 255, 255, 0.65)',
-      border: 'rgba(26, 46, 38, 0.11)',
-      borderStrong: 'rgba(38, 84, 69, 0.34)',
-      text: '#162922',
-      textMuted: '#546860',
-      accent: '#265445',
-      accentHover: '#1B4034',
-      accentContrast: '#F8FAF9',
-      headerBg: 'rgba(243, 246, 244, 0.88)',
-      overlayBg: 'rgba(22, 41, 34, 0.56)',
-      coverStart: '#E6EFE9',
-      coverMid: '#D4E2DA',
-      coverEnd: '#BCCFC4',
-      coverStroke: '#265445',
-      coverText: '#162922',
-      coverMuted: '#425B51',
-      shadow: '0 16px 40px -24px rgba(22, 41, 34, 0.15)',
+      bg: '#0C0E13',
+      bgAccent: '#25211D',
+      surface: 'rgba(24, 26, 33, 0.68)',
+      surfaceElevated: 'rgba(32, 35, 44, 0.86)',
+      surfaceSoft: 'rgba(24, 26, 33, 0.42)',
+      border: 'rgba(232, 212, 176, 0.14)',
+      borderStrong: 'rgba(232, 212, 176, 0.38)',
+      text: '#F5F4F1',
+      textMuted: '#AEA89C',
+      accent: '#E8D4B0',
+      accentHover: '#F5E7CE',
+      accentContrast: '#13151A',
+      headerBg: 'rgba(12, 14, 19, 0.8)',
+      overlayBg: 'rgba(8, 10, 14, 0.84)',
+      coverStart: '#2A2520',
+      coverMid: '#181A20',
+      coverEnd: '#0C0E13',
+      coverStroke: '#E8D4B0',
+      coverText: '#F5F4F1',
+      coverMuted: '#BDB3A1',
+      shadow: '0 20px 48px -24px rgba(0, 0, 0, 0.76)',
     },
   },
   {
     id: 'slate-cobalt',
     nameKey: 'slate-cobalt',
     mode: 'dark',
-    swatches: ['#0B1220', '#142238', '#9EC5F2', '#95A6BC'],
+    swatches: ['#081120', '#19355D', '#8CC4FF', '#92A9C5'],
     palette: {
       id: 'slate-cobalt',
       mode: 'dark',
-      bg: '#0B1220',
-      bgAccent: '#1B355C',
-      surface: 'rgba(20, 34, 56, 0.66)',
-      surfaceElevated: 'rgba(26, 44, 72, 0.8)',
-      surfaceSoft: 'rgba(20, 34, 56, 0.4)',
-      border: 'rgba(158, 197, 242, 0.15)',
-      borderStrong: 'rgba(158, 197, 242, 0.36)',
-      text: '#EFF4FA',
-      textMuted: '#9BAEC4',
-      accent: '#9EC5F2',
-      accentHover: '#C2DCFA',
-      accentContrast: '#0B1220',
-      headerBg: 'rgba(11, 18, 32, 0.85)',
-      overlayBg: 'rgba(7, 12, 22, 0.84)',
-      coverStart: '#1D375E',
-      coverMid: '#132642',
-      coverEnd: '#0B1220',
-      coverStroke: '#9EC5F2',
-      coverText: '#EFF4FA',
-      coverMuted: '#9BAEC4',
-      shadow: '0 18px 45px -24px rgba(3, 8, 18, 0.68)',
+      bg: '#081120',
+      bgAccent: '#19355D',
+      surface: 'rgba(18, 33, 58, 0.62)',
+      surfaceElevated: 'rgba(24, 43, 74, 0.82)',
+      surfaceSoft: 'rgba(18, 33, 58, 0.38)',
+      border: 'rgba(140, 196, 255, 0.15)',
+      borderStrong: 'rgba(140, 196, 255, 0.4)',
+      text: '#EEF5FC',
+      textMuted: '#99B0CA',
+      accent: '#8CC4FF',
+      accentHover: '#B8DAFF',
+      accentContrast: '#071120',
+      headerBg: 'rgba(8, 17, 32, 0.78)',
+      overlayBg: 'rgba(5, 11, 22, 0.84)',
+      coverStart: '#1D3E6D',
+      coverMid: '#102442',
+      coverEnd: '#081120',
+      coverStroke: '#8CC4FF',
+      coverText: '#EEF5FC',
+      coverMuted: '#99B0CA',
+      shadow: '0 20px 48px -24px rgba(3, 8, 18, 0.72)',
+    },
+  },
+  {
+    id: 'graphite-aurora',
+    nameKey: 'graphite-aurora',
+    mode: 'dark',
+    swatches: ['#081313', '#153431', '#8BE0C7', '#94B3AC'],
+    palette: {
+      id: 'graphite-aurora',
+      mode: 'dark',
+      bg: '#081313',
+      bgAccent: '#153431',
+      surface: 'rgba(16, 36, 35, 0.6)',
+      surfaceElevated: 'rgba(21, 46, 44, 0.82)',
+      surfaceSoft: 'rgba(16, 36, 35, 0.36)',
+      border: 'rgba(139, 224, 199, 0.15)',
+      borderStrong: 'rgba(139, 224, 199, 0.38)',
+      text: '#EFF7F5',
+      textMuted: '#96B5AE',
+      accent: '#8BE0C7',
+      accentHover: '#B7F0DF',
+      accentContrast: '#071514',
+      headerBg: 'rgba(8, 19, 19, 0.78)',
+      overlayBg: 'rgba(4, 12, 12, 0.84)',
+      coverStart: '#1A423E',
+      coverMid: '#102826',
+      coverEnd: '#081313',
+      coverStroke: '#8BE0C7',
+      coverText: '#EFF7F5',
+      coverMuted: '#96B5AE',
+      shadow: '0 20px 48px -24px rgba(0, 10, 10, 0.74)',
+    },
+  },
+  {
+    id: 'eclipse-platinum',
+    nameKey: 'eclipse-platinum',
+    mode: 'dark',
+    swatches: ['#0A0C10', '#1E232D', '#E4E8F0', '#9CA5B4'],
+    palette: {
+      id: 'eclipse-platinum',
+      mode: 'dark',
+      bg: '#0A0C10',
+      bgAccent: '#1E232D',
+      surface: 'rgba(22, 26, 34, 0.66)',
+      surfaceElevated: 'rgba(30, 35, 45, 0.86)',
+      surfaceSoft: 'rgba(22, 26, 34, 0.4)',
+      border: 'rgba(228, 232, 240, 0.13)',
+      borderStrong: 'rgba(228, 232, 240, 0.34)',
+      text: '#F4F6FA',
+      textMuted: '#9EA8B8',
+      accent: '#E4E8F0',
+      accentHover: '#FFFFFF',
+      accentContrast: '#0A0C10',
+      headerBg: 'rgba(10, 12, 16, 0.8)',
+      overlayBg: 'rgba(6, 8, 12, 0.85)',
+      coverStart: '#232936',
+      coverMid: '#141820',
+      coverEnd: '#0A0C10',
+      coverStroke: '#E4E8F0',
+      coverText: '#F4F6FA',
+      coverMuted: '#9EA8B8',
+      shadow: '0 20px 48px -24px rgba(0, 0, 0, 0.8)',
+    },
+  },
+  {
+    id: 'velvet-indigo',
+    nameKey: 'velvet-indigo',
+    mode: 'dark',
+    swatches: ['#0B0A1A', '#222048', '#B6BEFF', '#A2A6CC'],
+    palette: {
+      id: 'velvet-indigo',
+      mode: 'dark',
+      bg: '#0B0A1A',
+      bgAccent: '#222048',
+      surface: 'rgba(23, 21, 50, 0.6)',
+      surfaceElevated: 'rgba(31, 29, 64, 0.82)',
+      surfaceSoft: 'rgba(23, 21, 50, 0.36)',
+      border: 'rgba(182, 190, 255, 0.16)',
+      borderStrong: 'rgba(182, 190, 255, 0.4)',
+      text: '#F2F3FD',
+      textMuted: '#A5A9CE',
+      accent: '#B6BEFF',
+      accentHover: '#D4D9FF',
+      accentContrast: '#0C0B1C',
+      headerBg: 'rgba(11, 10, 26, 0.78)',
+      overlayBg: 'rgba(7, 6, 18, 0.84)',
+      coverStart: '#292658',
+      coverMid: '#161436',
+      coverEnd: '#0B0A1A',
+      coverStroke: '#B6BEFF',
+      coverText: '#F2F3FD',
+      coverMuted: '#A5A9CE',
+      shadow: '0 20px 48px -24px rgba(4, 3, 14, 0.78)',
     },
   },
 ];
 
 export const DEFAULT_CUSTOM_THEME: CustomThemeConfig = {
-  mode: 'light',
-  bg: '#F4F6F9',
-  surface: '#FFFFFF',
-  text: '#102138',
-  accent: '#1E4E79',
+  mode: 'dark',
+  bg: '#08111D',
+  surface: '#122238',
+  text: '#F2F5F8',
+  accent: '#9EC5F2',
 };
 
 export function buildCustomPalette(custom: CustomThemeConfig): ThemePalette {
+  // Force dark-first Liquid Glass calibration
   const bg = normalizeHex(custom.bg, DEFAULT_CUSTOM_THEME.bg);
   const surfaceHex = normalizeHex(custom.surface, DEFAULT_CUSTOM_THEME.surface);
   const text = normalizeHex(custom.text, DEFAULT_CUSTOM_THEME.text);
   const accent = normalizeHex(custom.accent, DEFAULT_CUSTOM_THEME.accent);
-  const isDark = custom.mode === 'dark';
+  const isDark = custom.mode !== 'light';
 
   return {
     id: 'custom',
-    mode: custom.mode,
+    mode: isDark ? 'dark' : 'light',
     bg,
     bgAccent: mixHex(bg, accent, isDark ? 0.24 : 0.13),
-    surface: hexToRgba(surfaceHex, isDark ? 0.72 : 0.88),
+    surface: hexToRgba(surfaceHex, isDark ? 0.68 : 0.84),
     surfaceElevated: surfaceHex,
-    surfaceSoft: hexToRgba(surfaceHex, isDark ? 0.44 : 0.62),
-    border: hexToRgba(text, isDark ? 0.16 : 0.11),
-    borderStrong: hexToRgba(accent, isDark ? 0.46 : 0.36),
+    surfaceSoft: hexToRgba(surfaceHex, isDark ? 0.4 : 0.56),
+    border: hexToRgba(text, isDark ? 0.15 : 0.12),
+    borderStrong: hexToRgba(accent, isDark ? 0.44 : 0.36),
     text,
     textMuted: mixHex(text, bg, isDark ? 0.34 : 0.42),
     accent,
     accentHover: mixHex(accent, isDark ? '#FFFFFF' : '#000000', 0.14),
     accentContrast: getReadableOnColor(accent),
-    headerBg: hexToRgba(bg, 0.86),
+    headerBg: hexToRgba(bg, 0.82),
     overlayBg: hexToRgba(isDark ? '#050A14' : text, isDark ? 0.82 : 0.56),
     coverStart: mixHex(bg, accent, isDark ? 0.32 : 0.16),
     coverMid: mixHex(bg, surfaceHex, isDark ? 0.42 : 0.35),
@@ -294,7 +295,7 @@ export function buildCustomPalette(custom: CustomThemeConfig): ThemePalette {
     coverText: text,
     coverMuted: mixHex(text, bg, 0.36),
     shadow: isDark
-      ? '0 18px 45px -24px rgba(0, 0, 0, 0.68)'
+      ? '0 20px 48px -24px rgba(0, 0, 0, 0.74)'
       : '0 16px 40px -24px rgba(15, 23, 42, 0.18)',
   };
 }
@@ -304,7 +305,9 @@ export function resolveThemePalette(
   customTheme: CustomThemeConfig,
 ): ThemePalette {
   if (themeId === 'custom') {
-    return buildCustomPalette(customTheme);
+    return buildCustomPalette(
+      customTheme.mode === 'light' ? DEFAULT_CUSTOM_THEME : customTheme,
+    );
   }
   return (
     PRESET_THEMES.find((preset) => preset.id === themeId)?.palette ??
@@ -315,15 +318,65 @@ export function resolveThemePalette(
 export function applyThemeToDocument(palette: ThemePalette): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  root.classList.toggle('dark', palette.mode === 'dark');
+  const isDark = palette.mode === 'dark';
+  root.classList.toggle('dark', isDark);
   root.style.colorScheme = palette.mode;
+
+  // Derive Liquid Glass hierarchy tokens from each theme's base palette
+  const glassPrimary = isDark
+    ? hexToRgba(mixHex(palette.bg, palette.bgAccent, 0.55), 0.72)
+    : hexToRgba('#FFFFFF', 0.76);
+  const glassSecondary = isDark
+    ? hexToRgba(mixHex(palette.bg, palette.bgAccent, 0.68), 0.54)
+    : hexToRgba('#FFFFFF', 0.68);
+  const glassSubtle = isDark
+    ? hexToRgba(mixHex(palette.bg, palette.bgAccent, 0.42), 0.34)
+    : hexToRgba('#FFFFFF', 0.46);
+  const glassSolid = isDark
+    ? mixHex(palette.bg, palette.bgAccent, 0.32)
+    : '#FFFFFF';
+  const glassFallback = isDark
+    ? mixHex(palette.bg, palette.bgAccent, 0.44)
+    : mixHex(palette.bg, '#FFFFFF', 0.85);
+  const glassHighlight = isDark
+    ? 'rgba(255, 255, 255, 0.16)'
+    : 'rgba(255, 255, 255, 0.92)';
+  const glassRim = isDark
+    ? 'rgba(255, 255, 255, 0.08)'
+    : 'rgba(255, 255, 255, 0.65)';
+  const glassShadowPrimary = isDark
+    ? '0 24px 60px -24px rgba(0, 0, 0, 0.68), 0 4px 16px -6px rgba(0, 0, 0, 0.42)'
+    : '0 20px 50px -24px rgba(15, 23, 42, 0.16), 0 2px 10px -2px rgba(15, 23, 42, 0.06)';
+  const glassShadowSecondary = isDark
+    ? '0 16px 40px -22px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(0, 0, 0, 0.32)'
+    : '0 12px 32px -20px rgba(15, 23, 42, 0.12), 0 1px 4px rgba(15, 23, 42, 0.04)';
+  const orb1 = isDark
+    ? hexToRgba(mixHex(palette.bgAccent, palette.accent, 0.35), 0.38)
+    : hexToRgba(mixHex(palette.bgAccent, palette.accent, 0.25), 0.55);
+  const orb2 = isDark
+    ? hexToRgba(palette.accent, 0.11)
+    : hexToRgba(palette.accent, 0.09);
 
   const vars: Record<string, string> = {
     '--sl-bg': palette.bg,
     '--sl-bg-accent': palette.bgAccent,
-    '--sl-surface': palette.surface,
-    '--sl-surface-elevated': palette.surfaceElevated,
-    '--sl-surface-soft': palette.surfaceSoft,
+    '--sl-surface': glassSecondary,
+    '--sl-surface-elevated': glassSolid,
+    '--sl-surface-soft': glassSubtle,
+    '--sl-glass-primary': glassPrimary,
+    '--sl-glass-secondary': glassSecondary,
+    '--sl-glass-subtle': glassSubtle,
+    '--sl-glass-solid': glassSolid,
+    '--sl-glass-fallback': glassFallback,
+    '--sl-glass-highlight': glassHighlight,
+    '--sl-glass-rim': glassRim,
+    '--sl-glass-shadow-primary': glassShadowPrimary,
+    '--sl-glass-shadow-secondary': glassShadowSecondary,
+    '--sl-glass-blur-primary': '22px',
+    '--sl-glass-blur-secondary': '14px',
+    '--sl-glass-blur-subtle': '8px',
+    '--sl-orb-1': orb1,
+    '--sl-orb-2': orb2,
     '--sl-border': palette.border,
     '--sl-border-strong': palette.borderStrong,
     '--sl-text': palette.text,
@@ -331,7 +384,7 @@ export function applyThemeToDocument(palette: ThemePalette): void {
     '--sl-accent': palette.accent,
     '--sl-accent-hover': palette.accentHover,
     '--sl-accent-contrast': palette.accentContrast,
-    '--sl-header-bg': palette.headerBg,
+    '--sl-header-bg': glassPrimary,
     '--sl-overlay-bg': palette.overlayBg,
     '--sl-cover-start': palette.coverStart,
     '--sl-cover-mid': palette.coverMid,
@@ -339,11 +392,9 @@ export function applyThemeToDocument(palette: ThemePalette): void {
     '--sl-cover-stroke': palette.coverStroke,
     '--sl-cover-text': palette.coverText,
     '--sl-cover-muted': palette.coverMuted,
-    '--sl-shadow': palette.shadow,
-    '--sl-input-bg':
-      palette.mode === 'dark' ? 'rgba(6, 14, 26, 0.56)' : 'rgba(255, 255, 255, 0.92)',
-    '--sl-subtle-tint':
-      palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.045)',
+    '--sl-shadow': glassShadowSecondary,
+    '--sl-input-bg': isDark ? 'rgba(6, 14, 26, 0.62)' : 'rgba(255, 255, 255, 0.94)',
+    '--sl-subtle-tint': isDark ? 'rgba(255, 255, 255, 0.065)' : 'rgba(15, 23, 42, 0.045)',
   };
 
   for (const [k, v] of Object.entries(vars)) {
@@ -366,12 +417,55 @@ export function hydrateCachedTheme(): void {
   if (typeof localStorage === 'undefined') return;
   try {
     const raw = localStorage.getItem(THEME_CACHE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as ThemePalette;
-      if (parsed && parsed.bg && parsed.text) {
-        applyThemeToDocument(parsed);
+    if (raw && raw.length <= 8192) {
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      const hexRe = /^#[0-9a-fA-F]{6}$/;
+      const cssColorRe =
+        /^(?:#[0-9a-fA-F]{6}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\))$/;
+      const hexKeys = [
+        'bg',
+        'bgAccent',
+        'text',
+        'textMuted',
+        'accent',
+        'accentHover',
+        'accentContrast',
+        'coverStart',
+        'coverMid',
+        'coverEnd',
+        'coverStroke',
+        'coverText',
+        'coverMuted',
+      ];
+      const cssKeys = [
+        'surface',
+        'surfaceElevated',
+        'surfaceSoft',
+        'border',
+        'borderStrong',
+        'headerBg',
+        'overlayBg',
+      ];
+      const hasForbidden =
+        !parsed ||
+        typeof parsed !== 'object' ||
+        parsed.mode !== 'dark' ||
+        Object.keys(parsed).some(
+          (k) => k === '__proto__' || k === 'constructor' || k === 'prototype',
+        ) ||
+        !hexKeys.every((k) => typeof parsed[k] === 'string' && hexRe.test(parsed[k] as string)) ||
+        !cssKeys.every(
+          (k) =>
+            typeof parsed[k] === 'string' && cssColorRe.test((parsed[k] as string).trim()),
+        );
+      if (!hasForbidden) {
+        applyThemeToDocument({
+          ...(parsed as unknown as ThemePalette),
+          shadow: '0 20px 50px -24px rgba(0, 0, 0, 0.72)',
+        });
         return;
       }
+      localStorage.removeItem(THEME_CACHE_KEY);
     }
   } catch {
     // fallback to default

@@ -4,11 +4,11 @@ export type ThemeMode = 'dark' | 'light';
 
 export type PresetThemeId =
   | 'midnight-titanium'
-  | 'ivory-light'
-  | 'arctic-silver'
   | 'obsidian-champagne'
-  | 'mineral-sage'
-  | 'slate-cobalt';
+  | 'slate-cobalt'
+  | 'graphite-aurora'
+  | 'eclipse-platinum'
+  | 'velvet-indigo';
 
 export type ThemeId = PresetThemeId | 'custom';
 
@@ -145,6 +145,42 @@ export interface CountdownResult {
   isLeapDayAdjusted: boolean;
 }
 
+export interface WishItem {
+  id: string;
+  eventId: string;
+  authorName: string;
+  relationship?: string;
+  message: string;
+  visible: boolean;
+  isDemo: boolean;
+  createdAt: string;
+}
+
+export interface PortableSharePayload {
+  v: 1;
+  n: string; // fullName
+  t: string; // eventTitle
+  m: number; // eventMonth 1..12
+  d: number; // eventDay 1..31
+  by?: number | null; // birthYear optional
+  tz: string; // IANA timezone
+  msg: string; // personalMessage
+  lang: Language;
+  th: ThemeId;
+  ct?: CustomThemeConfig;
+  tok: string; // share token
+  sl?: string; // slug
+}
+
+export interface PortableWishPayload {
+  v: 1;
+  slug: string;
+  a: string; // authorName
+  r?: string; // relationship
+  msg: string; // message
+  at: string; // ISO createdAt
+}
+
 export interface BackupPayload {
   app: 'SIKU_LAKO';
   schemaVersion: number;
@@ -152,12 +188,14 @@ export interface BackupPayload {
   settings: AppSettings;
   events: EventRecord[];
   memories: MemoryItem[];
+  wishes?: WishItem[];
 }
 
 export type AppView =
   | 'home'
   | 'countdown'
   | 'memories'
+  | 'wishes'
   | 'share'
   | 'themes'
   | 'settings'

@@ -1,13 +1,16 @@
-import React, {useMemo, useState} from 'react';
-import {Check, Moon, RotateCcw, Sun} from 'lucide-react';
+import React, {useEffect, useMemo, useState} from 'react';
+import {Check, Eye, RotateCcw, X} from 'lucide-react';
 import {BrandMark} from '../components/BrandMark';
 import {EXTRA_TRANSLATIONS} from '../i18n/extraTranslations';
 import {
+  applyThemeToDocument,
   buildCustomPalette,
   DEFAULT_CUSTOM_THEME,
+  hexToRgba,
   PRESET_THEMES,
+  resolveThemePalette,
 } from '../theme/themes';
-import type {CustomThemeConfig, Language, ThemeId, ThemeMode} from '../types/siku';
+import type {CustomThemeConfig, Language, ThemeId} from '../types/siku';
 
 interface ThemesViewProps {
   language: Language;
@@ -17,6 +20,30 @@ interface ThemesViewProps {
   onSaveCustomTheme: (config: CustomThemeConfig) => Promise<void>;
 }
 
+const PREVIEW_LABELS: Record<
+  Language,
+  {previewing: string; apply: string; cancel: string; previewHint: string}
+> = {
+  fr: {
+    previewing: 'Aperçu actif',
+    apply: 'Appliquer ce thème',
+    cancel: 'Annuler',
+    previewHint: 'Cliquez sur un thème pour l’essayer en direct avant de l’enregistrer.',
+  },
+  en: {
+    previewing: 'Live preview',
+    apply: 'Apply theme',
+    cancel: 'Cancel',
+    previewHint: 'Select any theme to preview it live before saving.',
+  },
+  sw: {
+    previewing: 'Mwonekano wa majaribio',
+    apply: 'Tumia mandhari hii',
+    cancel: 'Ghairi',
+    previewHint: 'Chagua mandhari yoyote ili kuijaribu moja kwa moja kabla ya kuihifadhi.',
+  },
+};
+
 export const ThemesView: React.FC<ThemesViewProps> = ({
   language,
   themeId,
@@ -25,150 +52,222 @@ export const ThemesView: React.FC<ThemesViewProps> = ({
   onSaveCustomTheme,
 }) => {
   const tx = EXTRA_TRANSLATIONS[language].themes;
-  const [filter, setFilter] = useState<'all' | ThemeMode>('all');
-  const [draft, setDraft] = useState<CustomThemeConfig>(customTheme);
+  const pl = PREVIEW_LABELS[language];
+  const [previewId, setPreviewId] = useState<ThemeId | null>(null);
+  const [draft, setDraft] = useState<CustomThemeConfig>({...customTheme, mode: 'dark'});
   const [notice, setNotice] = useState<string | null>(null);
 
-  const filteredPresets = useMemo(() => {
-    if (filter === 'all') return PRESET_THEMES;
-    return PRESET_THEMES.filter((p) => p.mode === filter);
-  }, [filter]);
+  const draftPreview = useMemo(() => buildCustomPalette({...draft, mode: 'dark'}), [draft]);
 
-  const draftPreview = useMemo(() => buildCustomPalette(draft), [draft]);
+  // Revert live preview cleanly when leaving ThemesView without applying
+  useEffect(() => {
+    return () => {
+      applyThemeToDocument(resolveThemePalette(themeId, customTheme));
+    };
+  }, [themeId, customTheme]);
 
   const flash = (msg: string) => {
     setNotice(msg);
     window.setTimeout(() => setNotice((curr) => (curr === msg ? null : curr)), 3000);
   };
 
-  const handleSelectPreset = async (id: ThemeId) => {
-    await onSelectPreset(id);
+  const handlePreviewPreset = (id: ThemeId) => {
+    if (id === themeId) {
+      setPreviewId(null);
+      applyThemeToDocument(resolveThemePalette(themeId, customTheme));
+      return;
+    }
+    setPreviewId(id);
+    applyThemeToDocument(resolveThemePalette(id, customTheme));
+  };
+
+  const handleConfirmPreview = async () => {
+    if (!previewId) return;
+    const chosen = previewId;
+    setPreviewId(null);
+    await onSelectPreset(chosen);
     flash(tx.savedNotice);
   };
 
+  const handleCancelPreview = () => {
+    setPreviewId(null);
+    applyThemeToDocument(resolveThemePalette(themeId, customTheme));
+  };
+
   const handleApplyCustom = async () => {
-    await onSaveCustomTheme(draft);
+    setPreviewId(null);
+    await onSaveCustomTheme({...draft, mode: 'dark'});
     flash(tx.savedNotice);
   };
 
   const handleResetCustom = async () => {
+    setPreviewId(null);
     setDraft({...DEFAULT_CUSTOM_THEME});
     await onSaveCustomTheme({...DEFAULT_CUSTOM_THEME});
     flash(tx.savedNotice);
   };
 
+  const previewedPreset = previewId
+    ? PRESET_THEMES.find((p) => p.id === previewId)
+    : undefined;
+
   return (
     <div className="siku-enter space-y-10">
-      <header className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <div className="space-y-2">
-          <h1 className="sl-h1 text-[var(--sl-text)]">{tx.title}</h1>
-          <p className="max-w-xl text-sm text-[var(--sl-text-muted)]">{tx.subtitle}</p>
-        </div>
-
-        {/* Interactive Mode Filter */}
-        <div className="inline-flex items-center gap-1 self-start rounded-xl border border-[var(--sl-border)] bg-[var(--sl-surface-soft)] p-1">
-          {(['all', 'light', 'dark'] as const).map((mode) => {
-            const active = filter === mode;
-            const label =
-              mode === 'all' ? tx.allModes : mode === 'light' ? tx.modeLight : tx.modeDark;
-            return (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setFilter(mode)}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                  active
-                    ? 'siku-btn-primary'
-                    : 'text-[var(--sl-text-muted)] hover:text-[var(--sl-text)]'
-                }`}
-              >
-                {mode === 'light' && <Sun className="h-3.5 w-3.5" />}
-                {mode === 'dark' && <Moon className="h-3.5 w-3.5" />}
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
+      <header className="space-y-2">
+        <h1 className="sl-h1 text-[var(--sl-text)]">{tx.title}</h1>
+        <p className="max-w-xl text-sm text-[var(--sl-text-muted)]">{tx.subtitle}</p>
+        <p className="text-xs text-[var(--sl-text-muted)]">{pl.previewHint}</p>
       </header>
 
-      {notice && (
+      {/* Live Preview Confirmation Bar */}
+      {previewedPreset && (
         <div
           role="status"
-          className="siku-surface rounded-xl px-4 py-3 text-sm font-medium text-[var(--sl-text)]"
+          className="siku-glass-primary flex flex-col justify-between gap-4 rounded-2xl px-5 py-4 sm:flex-row sm:items-center"
+        >
+          <div className="flex items-center gap-3">
+            <Eye className="h-4 w-4 shrink-0 text-[var(--sl-accent)]" />
+            <div className="text-sm">
+              <span className="text-[var(--sl-text-muted)]">{pl.previewing} · </span>
+              <span className="font-display font-semibold text-[var(--sl-text)]">
+                {tx.presets[previewedPreset.id].name}
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleCancelPreview}
+              className="siku-btn-secondary inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-medium whitespace-nowrap"
+            >
+              <X className="h-3.5 w-3.5" />
+              <span>{pl.cancel}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmPreview}
+              className="siku-btn-primary inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold whitespace-nowrap"
+            >
+              <Check className="h-3.5 w-3.5" />
+              <span>{pl.apply}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {notice && !previewedPreset && (
+        <div
+          role="status"
+          className="siku-solid rounded-2xl px-4 py-3 text-sm font-medium text-[var(--sl-text)]"
         >
           {notice}
         </div>
       )}
 
-      {/* Preset Themes Grid */}
+      {/* Preset Themes Gallery — Authentic Miniature App Fragments */}
       <section className="space-y-5">
         <h2 className="sl-h2 text-[var(--sl-text)]">{tx.presetsTitle}</h2>
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredPresets.map((preset) => {
-            const isActive = themeId === preset.id;
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {PRESET_THEMES.map((preset) => {
+            const isSavedActive = themeId === preset.id;
+            const isPreviewing = previewId === preset.id;
             const copy = tx.presets[preset.id];
             const p = preset.palette;
+
+            const miniGlass = hexToRgba(p.bgAccent, 0.56);
+            const miniHighlight = 'rgba(255, 255, 255, 0.16)';
 
             return (
               <button
                 key={preset.id}
                 type="button"
-                onClick={() => handleSelectPreset(preset.id)}
-                className={`group flex flex-col overflow-hidden rounded-2xl border text-left transition-all ${
-                  isActive
-                    ? 'border-[var(--sl-accent)] ring-2 ring-[var(--sl-accent)]/25'
-                    : 'border-[var(--sl-border)] hover:border-[var(--sl-border-strong)]'
+                onClick={() => handlePreviewPreset(preset.id)}
+                className={`siku-glass-interactive group flex flex-col overflow-hidden rounded-[24px] border text-left ${
+                  isPreviewing
+                    ? 'border-[var(--sl-accent)] ring-2 ring-[var(--sl-accent)]/35'
+                    : isSavedActive
+                      ? 'border-[var(--sl-accent)] ring-1 ring-[var(--sl-accent)]/25'
+                      : 'border-[var(--sl-border)] hover:border-[var(--sl-border-strong)]'
                 }`}
-                style={{backgroundColor: p.bg, boxShadow: p.shadow}}
+                style={{
+                  background: `radial-gradient(ellipse 90% 70% at 15% 0%, ${p.bgAccent} 0%, transparent 65%), ${p.bg}`,
+                  boxShadow: p.shadow,
+                }}
               >
-                {/* Live Miniature UI Preview */}
-                <div className="space-y-3 p-4 pb-3">
-                  <div className="flex items-center justify-between">
+                {/* Miniature App Viewport */}
+                <div className="space-y-3 p-3.5 pb-4">
+                  {/* Mini Liquid Glass Header */}
+                  <div
+                    className="flex items-center justify-between rounded-xl px-3 py-2"
+                    style={{
+                      backgroundColor: miniGlass,
+                      border: `1px solid ${p.border}`,
+                      boxShadow: `inset 0 1px 0 ${miniHighlight}`,
+                    }}
+                  >
                     <div className="flex items-center gap-1.5" style={{color: p.text}}>
-                      <BrandMark size={16} />
-                      <span className="font-display text-xs font-semibold tracking-wider">
+                      <BrandMark size={13} />
+                      <span className="font-display text-[10px] font-bold tracking-[0.12em]">
                         SIKU LAKO
                       </span>
                     </div>
-                    <span
-                      className="text-[11px] font-medium"
-                      style={{color: p.textMuted}}
-                    >
-                      {preset.mode === 'light' ? tx.modeLight : tx.modeDark}
-                    </span>
+                    <div className="flex items-center gap-2" aria-hidden="true">
+                      <span
+                        className="h-1 w-4 rounded-full"
+                        style={{backgroundColor: p.accent}}
+                      />
+                      <span
+                        className="h-1 w-3 rounded-full opacity-40"
+                        style={{backgroundColor: p.textMuted}}
+                      />
+                    </div>
                   </div>
 
+                  {/* Mini Glass Countdown Panel */}
                   <div
-                    className="rounded-xl p-3"
+                    className="rounded-2xl p-3.5"
                     style={{
-                      backgroundColor: p.surfaceElevated,
+                      backgroundColor: miniGlass,
                       border: `1px solid ${p.border}`,
+                      boxShadow: `inset 0 1px 0 ${miniHighlight}`,
                     }}
                   >
                     <p
-                      className="font-mono-num text-2xl font-medium tracking-tight"
+                      className="font-display text-xs font-semibold tracking-tight"
                       style={{color: p.text}}
                     >
-                      03 : 14 : 28
+                      {copy.name}
                     </p>
-                    <div className="mt-2.5 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        {preset.swatches.map((hex) => (
-                          <span
-                            key={hex}
-                            className="h-3.5 w-3.5 rounded-full border border-black/10"
-                            style={{backgroundColor: hex}}
-                          />
-                        ))}
-                      </div>
+                    <div className="mt-2 flex items-baseline gap-2">
                       <span
-                        className="rounded-md px-2.5 py-1 text-[10px] font-semibold"
+                        className="font-mono-num text-3xl leading-none font-medium tracking-tight"
+                        style={{color: p.text}}
+                      >
+                        14
+                      </span>
+                      <span
+                        className="font-mono-num text-[11px]"
+                        style={{color: p.textMuted}}
+                      >
+                        08 : 22
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span
+                        className="inline-flex h-6 items-center rounded-lg px-2.5 text-[10px] font-semibold"
                         style={{
                           backgroundColor: p.accent,
                           color: p.accentContrast,
                         }}
                       >
-                        {isActive ? tx.activeLabel : 'OK'}
+                        {isSavedActive ? tx.activeLabel : isPreviewing ? pl.previewing : pl.apply}
+                      </span>
+                      <span
+                        className="text-[10px] font-medium"
+                        style={{color: p.textMuted}}
+                      >
+                        Liquid Glass
                       </span>
                     </div>
                   </div>
@@ -179,18 +278,18 @@ export const ThemesView: React.FC<ThemesViewProps> = ({
                   className="flex flex-1 items-start justify-between gap-3 border-t px-4 py-3.5"
                   style={{
                     borderColor: p.border,
-                    backgroundColor: p.surfaceSoft,
+                    backgroundColor: 'rgba(0,0,0,0.18)',
                   }}
                 >
                   <div>
-                    <p className="text-sm font-semibold" style={{color: p.text}}>
+                    <p className="font-display text-sm font-semibold" style={{color: p.text}}>
                       {copy.name}
                     </p>
                     <p className="mt-0.5 text-xs leading-snug" style={{color: p.textMuted}}>
                       {copy.desc}
                     </p>
                   </div>
-                  {isActive && (
+                  {(isSavedActive || isPreviewing) && (
                     <span
                       className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
                       style={{
@@ -198,7 +297,11 @@ export const ThemesView: React.FC<ThemesViewProps> = ({
                         color: p.accentContrast,
                       }}
                     >
-                      <Check className="h-3.5 w-3.5" />
+                      {isSavedActive ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Eye className="h-3.5 w-3.5" />
+                      )}
                     </span>
                   )}
                 </div>
@@ -209,7 +312,7 @@ export const ThemesView: React.FC<ThemesViewProps> = ({
       </section>
 
       {/* Custom Theme Builder */}
-      <section className="siku-surface grid grid-cols-1 gap-8 rounded-3xl p-6 md:p-8 lg:grid-cols-12">
+      <section className="siku-solid grid grid-cols-1 gap-8 rounded-3xl p-6 md:p-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
           <div className="space-y-1">
             <div className="flex items-center gap-3">
@@ -221,27 +324,6 @@ export const ThemesView: React.FC<ThemesViewProps> = ({
               )}
             </div>
             <p className="text-sm text-[var(--sl-text-muted)]">{tx.customSubtitle}</p>
-          </div>
-
-          <div className="space-y-2">
-            <span className="text-xs text-[var(--sl-text-muted)]">{tx.baseModeLabel}</span>
-            <div className="inline-flex items-center gap-1 rounded-xl border border-[var(--sl-border)] bg-[var(--sl-surface-soft)] p-1">
-              {(['light', 'dark'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setDraft((prev) => ({...prev, mode: m}))}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-medium transition-colors ${
-                    draft.mode === m
-                      ? 'siku-btn-primary'
-                      : 'text-[var(--sl-text-muted)] hover:text-[var(--sl-text)]'
-                  }`}
-                >
-                  {m === 'light' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-                  <span>{m === 'light' ? tx.modeLight : tx.modeDark}</span>
-                </button>
-              ))}
-            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -271,14 +353,14 @@ export const ThemesView: React.FC<ThemesViewProps> = ({
             <button
               type="button"
               onClick={handleApplyCustom}
-              className="siku-btn-primary inline-flex min-h-[44px] items-center justify-center rounded-xl px-6 py-2.5 text-sm font-semibold whitespace-nowrap"
+              className="siku-btn-primary inline-flex min-h-[44px] items-center justify-center rounded-2xl px-6 py-2.5 text-sm font-semibold whitespace-nowrap"
             >
               {tx.applyCustom}
             </button>
             <button
               type="button"
               onClick={handleResetCustom}
-              className="siku-btn-secondary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap"
+              className="siku-btn-secondary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium whitespace-nowrap"
             >
               <RotateCcw className="h-4 w-4" />
               <span>{tx.resetCustom}</span>
@@ -286,37 +368,43 @@ export const ThemesView: React.FC<ThemesViewProps> = ({
           </div>
         </div>
 
-        {/* Live Custom Preview */}
+        {/* Live Miniature Custom Preview */}
         <div className="flex flex-col justify-center lg:col-span-5">
           <div
-            className="space-y-4 rounded-2xl border p-5"
+            className="space-y-3 rounded-3xl border p-4"
             style={{
-              backgroundColor: draftPreview.bg,
+              background: `radial-gradient(ellipse 90% 70% at 15% 0%, ${draftPreview.bgAccent} 0%, transparent 65%), ${draftPreview.bg}`,
               borderColor: draftPreview.border,
               boxShadow: draftPreview.shadow,
             }}
           >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium" style={{color: draftPreview.textMuted}}>
+            <div
+              className="flex items-center justify-between rounded-xl px-3 py-2"
+              style={{
+                backgroundColor: draftPreview.surface,
+                border: `1px solid ${draftPreview.border}`,
+              }}
+            >
+              <span className="text-[11px] font-medium" style={{color: draftPreview.textMuted}}>
                 {tx.livePreviewTitle}
               </span>
               <span className="flex items-center gap-1.5" style={{color: draftPreview.text}}>
-                <BrandMark size={16} />
-                <span className="font-display text-xs font-semibold tracking-wider">
+                <BrandMark size={14} />
+                <span className="font-display text-[11px] font-bold tracking-wider">
                   SIKU LAKO
                 </span>
               </span>
             </div>
 
             <div
-              className="space-y-3 rounded-xl border p-4"
+              className="space-y-3 rounded-2xl border p-4"
               style={{
-                backgroundColor: draftPreview.surfaceElevated,
+                backgroundColor: draftPreview.surface,
                 borderColor: draftPreview.border,
               }}
             >
               <p
-                className="font-display text-xl font-semibold"
+                className="font-display text-lg font-semibold"
                 style={{color: draftPreview.text}}
               >
                 {tx.livePreviewSample}
@@ -329,7 +417,7 @@ export const ThemesView: React.FC<ThemesViewProps> = ({
               </p>
               <div className="pt-1">
                 <span
-                  className="inline-flex min-h-[38px] items-center rounded-lg px-4 py-1.5 text-xs font-semibold"
+                  className="inline-flex min-h-[38px] items-center rounded-xl px-4 py-1.5 text-xs font-semibold"
                   style={{
                     backgroundColor: draftPreview.accent,
                     color: draftPreview.accentContrast,
@@ -353,7 +441,7 @@ interface ColorFieldProps {
 }
 
 const ColorField: React.FC<ColorFieldProps> = ({label, value, onChange}) => (
-  <label className="siku-surface-soft flex min-h-[60px] cursor-pointer items-center justify-between gap-3 rounded-xl px-4 py-2.5">
+  <label className="siku-glass-subtle flex min-h-[60px] cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
     <div>
       <span className="block text-xs text-[var(--sl-text-muted)]">{label}</span>
       <span className="font-mono-num text-sm font-medium uppercase text-[var(--sl-text)]">

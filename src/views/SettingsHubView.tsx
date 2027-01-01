@@ -1,5 +1,16 @@
 import React from 'react';
-import {Bell, Calendar, ChevronRight, Info, Palette, User, UserPlus} from 'lucide-react';
+import {
+  Bell,
+  Calendar,
+  ChevronRight,
+  Eye,
+  Info,
+  LogOut,
+  MessageSquareHeart,
+  Palette,
+  User,
+  UserPlus,
+} from 'lucide-react';
 import {LanguageSelector} from '../components/LanguageSelector';
 import {PWAInstallButton} from '../components/PWAInstallButton';
 import {EXTRA_TRANSLATIONS} from '../i18n/extraTranslations';
@@ -11,8 +22,11 @@ interface SettingsHubViewProps {
   language: Language;
   onLanguageChange: (lang: Language) => void;
   onNavigate: (view: AppView) => void;
+  demoModeActive?: boolean;
   onEditActiveEvent: () => void;
   onStartOnboarding: () => void;
+  onEnterDemo: () => void;
+  onExitDemo: () => void;
 }
 
 export const SettingsHubView: React.FC<SettingsHubViewProps> = ({
@@ -20,8 +34,11 @@ export const SettingsHubView: React.FC<SettingsHubViewProps> = ({
   language,
   onLanguageChange,
   onNavigate,
+  demoModeActive = false,
   onEditActiveEvent,
   onStartOnboarding,
+  onEnterDemo,
+  onExitDemo,
 }) => {
   const tx = EXTRA_TRANSLATIONS[language];
 
@@ -48,11 +65,32 @@ export const SettingsHubView: React.FC<SettingsHubViewProps> = ({
           onClick={() => onNavigate('themes')}
         />
         <SettingsRow
+          icon={<MessageSquareHeart className="h-5 w-5" />}
+          title={tx.wishes.title}
+          description={tx.wishes.subtitle}
+          onClick={() => onNavigate('wishes')}
+        />
+        <SettingsRow
           icon={<UserPlus className="h-5 w-5" />}
           title={tx.setupMySpace}
           description={tx.onboarding.subtitle}
           onClick={onStartOnboarding}
         />
+        {demoModeActive ? (
+          <SettingsRow
+            icon={<LogOut className="h-5 w-5" />}
+            title={tx.demoMode.exitBtn}
+            description={tx.demoMode.banner}
+            onClick={onExitDemo}
+          />
+        ) : (
+          <SettingsRow
+            icon={<Eye className="h-5 w-5" />}
+            title={tx.demoMode.openBtn}
+            description={tx.demoMode.openDesc}
+            onClick={onEnterDemo}
+          />
+        )}
         <SettingsRow
           icon={<Calendar className="h-5 w-5" />}
           title={t.settings.eventSection}
@@ -65,18 +103,22 @@ export const SettingsHubView: React.FC<SettingsHubViewProps> = ({
           description={t.settings.notificationsDesc}
           onClick={() => onNavigate('notifications')}
         />
-        <SettingsRow
-          icon={<User className="h-5 w-5" />}
-          title={t.settings.accountSection}
-          description={t.settings.accountDesc}
-          onClick={() => onNavigate('account')}
-        />
-        <SettingsRow
-          icon={<Info className="h-5 w-5" />}
-          title={t.about.title}
-          description={t.about.footerCredit}
-          onClick={() => onNavigate('about')}
-        />
+        {!demoModeActive && (
+          <>
+            <SettingsRow
+              icon={<User className="h-5 w-5" />}
+              title={t.settings.accountSection}
+              description={t.settings.accountDesc}
+              onClick={() => onNavigate('account')}
+            />
+            <SettingsRow
+              icon={<Info className="h-5 w-5" />}
+              title={t.about.title}
+              description={t.about.footerCredit}
+              onClick={() => onNavigate('about')}
+            />
+          </>
+        )}
       </section>
 
       <section className="siku-surface space-y-4 rounded-3xl p-6 md:p-8">

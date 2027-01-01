@@ -31,7 +31,9 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
               }`}
             >
               <span className="text-sm font-semibold whitespace-nowrap">{lang.nativeName}</span>
-              <span className="mt-0.5 text-xs text-[var(--sl-text-muted)]">{lang.regionHint}</span>
+              {lang.regionHint && (
+                <span className="mt-0.5 text-xs text-[var(--sl-text-muted)]">{lang.regionHint}</span>
+              )}
             </button>
           );
         })}
@@ -41,7 +43,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
 
   return (
     <div
-      className="inline-flex items-center gap-1 rounded-lg border border-[var(--sl-border)] bg-[var(--sl-surface-soft)] p-1"
+      className="siku-glass-subtle inline-flex items-center gap-1 rounded-xl p-1"
       role="group"
       aria-label="Language"
     >
@@ -53,7 +55,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
             type="button"
             onClick={() => onChange(lang.code)}
             aria-pressed={active}
-            title={`${lang.nativeName} (${lang.regionHint})`}
+            title={lang.regionHint ? `${lang.nativeName} (${lang.regionHint})` : lang.nativeName}
             className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
               active
                 ? 'siku-btn-primary'

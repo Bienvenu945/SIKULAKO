@@ -1,13 +1,15 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, Download, Plus, RotateCcw, Upload} from 'lucide-react';
+import {EXTRA_TRANSLATIONS} from '../i18n/extraTranslations';
 import {formatMonthDay, type TranslationDict} from '../i18n/translations';
 import {
   estimateStorageUsage,
   exportFullBackup,
   importFullBackup,
 } from '../services/storage';
-import type {AppSettings, BackupPayload, EventRecord, Language} from '../types/siku';
+import type {AppSettings, BackupPayload, EventRecord, Language, WishItem} from '../types/siku';
 import {formatBytes} from '../utils/dateCountdown';
+import {MAX_BACKUP_FILE_BYTES, safeJsonParse} from '../utils/security';
 
 interface AccountViewProps {
   t: TranslationDict;
@@ -15,6 +17,7 @@ interface AccountViewProps {
   settings: AppSettings;
   events: EventRecord[];
   totalMemories: number;
+  totalWishes: number;
   onSaveSettings: (next: AppSettings) => Promise<void>;
   onSelectEvent: (eventId: string) => void;
   onOpenCreate: () => void;
@@ -22,6 +25,7 @@ interface AccountViewProps {
   onBackupRestored: (data: {
     events: EventRecord[];
     memories: BackupPayload['memories'];
+    wishes: WishItem[];
     settings: AppSettings;
   }) => void;
   onBack: () => void;
@@ -33,6 +37,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
   settings,
   events,
   totalMemories,
+  totalWishes,
   onSaveSettings,
   onSelectEvent,
   onOpenCreate,
@@ -40,6 +45,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
   onBackupRestored,
   onBack,
 }) => {
+  const tx = EXTRA_TRANSLATIONS[language];
   const restoreInputRef = useRef<HTMLInputElement | null>(null);
   const [displayName, setDisplayName] = useState(settings.owner.displayName);
   const [email, setEmail] = useState(settings.owner.email);
@@ -92,9 +98,13 @@ export const AccountView: React.FC<AccountViewProps> = ({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (file.size > MAX_BACKUP_FILE_BYTES) {
+      flash('err', t.account.backupError);
+      return;
+    }
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as BackupPayload;
+      const parsed = safeJsonParse(text, MAX_BACKUP_FILE_BYTES);
       const restored = await importFullBackup(parsed);
       onBackupRestored(restored);
       flash('ok', t.account.backupRestored);
@@ -181,7 +191,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
         <div className="space-y-6 lg:col-span-6">
           <section className="siku-surface space-y-4 rounded-3xl p-6 md:p-8">
             <h2 className="sl-h2 text-[var(--sl-text)]">{t.account.storageSection}</h2>
-            <div className="grid grid-cols-3 gap-4 border-t border-[var(--sl-border)] pt-4">
+            <div className="grid grid-cols-2 gap-4 border-t border-[var(--sl-border)] pt-4 sm:grid-cols-4">
               <div>
                 <p className="text-xs text-[var(--sl-text-muted)]">
                   {t.account.storageEventsCount}
@@ -196,6 +206,12 @@ export const AccountView: React.FC<AccountViewProps> = ({
                 </p>
                 <p className="font-mono-num mt-1 text-xl font-semibold text-[var(--sl-text)]">
                   {totalMemories}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-[var(--sl-text-muted)]">{tx.wishes.storageLabel}</p>
+                <p className="font-mono-num mt-1 text-xl font-semibold text-[var(--sl-text)]">
+                  {totalWishes}
                 </p>
               </div>
               <div>
