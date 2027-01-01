@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "test:security": "tsx --test tests/security.test.ts",
     "test:updates": "tsx --test tests/updateLifecycle.test.ts",
-    "security:check": "npm run lint && npm run test:security && npm run test:updates && npm run build"
+    "test:local-first": "tsx --test tests/localFirstAndIcs.test.ts",
+    "security:check": "npm run lint && npm run test:security && npm run test:updates && npm run test:local-first && npm run build"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^6.0.3",

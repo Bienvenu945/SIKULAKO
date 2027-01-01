@@ -91,6 +91,8 @@ export interface EventRecord {
   share: ShareSettings;
   reminders: ReminderSettings;
   isDemo: boolean;
+  version?: number;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -112,6 +114,8 @@ export interface MemoryItem {
   allowShare: boolean;
   allowDownload: boolean;
   isDemo: boolean;
+  version?: number;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -153,6 +157,8 @@ export interface WishItem {
   message: string;
   visible: boolean;
   isDemo: boolean;
+  version?: number;
+  deletedAt?: string | null;
   createdAt: string;
 }
 

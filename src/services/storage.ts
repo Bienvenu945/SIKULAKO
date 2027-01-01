@@ -5,17 +5,21 @@ import type {
   MemoryItem,
   WishItem,
 } from '../types/siku';
+import type {MigrationMeta, SyncOperation} from '../types/sync';
 import {DEFAULT_CUSTOM_THEME, PRESET_THEMES} from '../theme/themes';
 import {generateSecureToken} from '../utils/dateCountdown';
 import {validateBackupPayload} from '../utils/security';
+import {bumpEntityVersion, filterEligibleForMigration} from './syncQueue';
 
 const DB_NAME = 'siku_lako_db';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 const STORE_EVENTS = 'events';
 const STORE_MEMORIES = 'memories';
 const STORE_WISHES = 'wishes';
 const STORE_SETTINGS = 'settings';
+const STORE_SYNC_QUEUE = 'sync_queue';
+const STORE_MIGRATION_META = 'migration_meta';
 
 const SETTINGS_KEY = 'app_settings';
 
@@ -44,6 +48,15 @@ function openDB(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
         db.createObjectStore(STORE_SETTINGS, {keyPath: 'key'});
+      }
+      // v3 non-destructive migration: add local-first sync queue & migration tracking stores
+      if (!db.objectStoreNames.contains(STORE_SYNC_QUEUE)) {
+        const queueStore = db.createObjectStore(STORE_SYNC_QUEUE, {keyPath: 'operationId'});
+        queueStore.createIndex('by_status', 'status', {unique: false});
+        queueStore.createIndex('by_entity', ['entityType', 'entityId'], {unique: false});
+      }
+      if (!db.objectStoreNames.contains(STORE_MIGRATION_META)) {
+        db.createObjectStore(STORE_MIGRATION_META, {keyPath: 'key'});
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -339,7 +352,20 @@ export async function initializeAndLoadAll(): Promise<{
 }
 
 export async function saveEvent(event: EventRecord): Promise<void> {
-  await idbPut(STORE_EVENTS, event);
+  const versioned: EventRecord = {
+    ...event,
+    version: bumpEntityVersion(event.version),
+    updatedAt: new Date().toISOString(),
+  };
+  await idbPut(STORE_EVENTS, versioned);
+}
+
+export async function getEventById(eventId: string): Promise<EventRecord | undefined> {
+  return idbGet<EventRecord>(STORE_EVENTS, eventId);
+}
+
+export async function listEvents(): Promise<EventRecord[]> {
+  return idbGetAll<EventRecord>(STORE_EVENTS);
 }
 
 export async function deleteEventAndMemories(eventId: string): Promise<void> {
@@ -361,13 +387,28 @@ export async function deleteEventAndMemories(eventId: string): Promise<void> {
 }
 
 export async function saveMemory(memory: MemoryItem): Promise<void> {
-  await idbPut(STORE_MEMORIES, memory);
+  const versioned: MemoryItem = {
+    ...memory,
+    version: bumpEntityVersion(memory.version),
+    updatedAt: new Date().toISOString(),
+  };
+  await idbPut(STORE_MEMORIES, versioned);
 }
 
 export async function saveMemoriesBatch(items: MemoryItem[]): Promise<void> {
+  const nowIso = new Date().toISOString();
   for (const m of items) {
-    await idbPut(STORE_MEMORIES, m);
+    await idbPut(STORE_MEMORIES, {
+      ...m,
+      version: bumpEntityVersion(m.version),
+      updatedAt: nowIso,
+    });
   }
+}
+
+export async function listMemories(): Promise<MemoryItem[]> {
+  const all = await idbGetAll<MemoryItem>(STORE_MEMORIES);
+  return all.sort((a, b) => a.order - b.order);
 }
 
 export async function deleteMemory(memoryId: string): Promise<void> {
@@ -375,7 +416,16 @@ export async function deleteMemory(memoryId: string): Promise<void> {
 }
 
 export async function saveWish(wish: WishItem): Promise<void> {
-  await idbPut(STORE_WISHES, wish);
+  const versioned: WishItem = {
+    ...wish,
+    version: bumpEntityVersion(wish.version),
+  };
+  await idbPut(STORE_WISHES, versioned);
+}
+
+export async function listWishes(): Promise<WishItem[]> {
+  const all = await idbGetAll<WishItem>(STORE_WISHES);
+  return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function deleteWish(wishId: string): Promise<void> {
@@ -384,6 +434,58 @@ export async function deleteWish(wishId: string): Promise<void> {
 
 export async function saveSettings(settings: AppSettings): Promise<void> {
   await idbPut(STORE_SETTINGS, {key: SETTINGS_KEY, value: settings});
+}
+
+export async function getStoredSettings(): Promise<AppSettings | null> {
+  const stored = await idbGet<{key: string; value: Partial<AppSettings>}>(
+    STORE_SETTINGS,
+    SETTINGS_KEY,
+  );
+  if (!stored?.value) return null;
+  return normalizeSettings(stored.value, stored.value.activeEventId ?? DEMO_EVENT_ID);
+}
+
+// Local-first sync queue & migration metadata helpers (Demo Mode records always excluded)
+export async function enqueueSyncOperation(op: SyncOperation): Promise<void> {
+  await idbPut(STORE_SYNC_QUEUE, op);
+}
+
+export async function listSyncOperations(): Promise<SyncOperation[]> {
+  const ops = await idbGetAll<SyncOperation>(STORE_SYNC_QUEUE);
+  return ops.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export async function updateSyncOperation(op: SyncOperation): Promise<void> {
+  await idbPut(STORE_SYNC_QUEUE, op);
+}
+
+export async function removeSyncOperation(operationId: string): Promise<void> {
+  await idbDelete(STORE_SYNC_QUEUE, operationId);
+}
+
+export async function getMigrationMeta(key = 'guest_to_account'): Promise<MigrationMeta | undefined> {
+  return idbGet<MigrationMeta>(STORE_MIGRATION_META, key);
+}
+
+export async function saveMigrationMeta(meta: MigrationMeta): Promise<void> {
+  await idbPut(STORE_MIGRATION_META, meta);
+}
+
+export async function countSyncEligibleRecords(): Promise<{
+  events: number;
+  memories: number;
+  wishes: number;
+}> {
+  const [events, memories, wishes] = await Promise.all([
+    idbGetAll<EventRecord>(STORE_EVENTS),
+    idbGetAll<MemoryItem>(STORE_MEMORIES),
+    idbGetAll<WishItem>(STORE_WISHES),
+  ]);
+  return {
+    events: filterEligibleForMigration(events).length,
+    memories: filterEligibleForMigration(memories).length,
+    wishes: filterEligibleForMigration(wishes).length,
+  };
 }
 
 export async function resetDemoData(): Promise<{

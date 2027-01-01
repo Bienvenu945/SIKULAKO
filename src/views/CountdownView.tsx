@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {
   Calendar,
+  CalendarPlus,
   Edit3,
   Images,
   MessageSquareHeart,
@@ -22,6 +23,7 @@ import type {
   Language,
   ThemeId,
 } from '../types/siku';
+import {downloadBirthdayIcs} from '../utils/calendarIcs';
 import {pad2} from '../utils/dateCountdown';
 
 interface CountdownViewProps {
@@ -327,6 +329,21 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
           >
             <Smartphone className="h-4 w-4 shrink-0" />
             <span>{tx.cardStudio.openBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => downloadBirthdayIcs(event, countdown.targetYear, language)}
+            className="siku-glass-subtle inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl px-4 py-2 text-xs font-medium text-[var(--sl-text)] transition-colors hover:border-[var(--sl-border-strong)] whitespace-nowrap"
+          >
+            <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-[var(--sl-accent)]" />
+            <span>
+              {language === 'en'
+                ? 'Add to calendar (.ics)'
+                : language === 'sw'
+                  ? 'Ongeza kwenye kalenda (.ics)'
+                  : 'Ajouter au calendrier (.ics)'}
+            </span>
           </button>
 
           {!isGuestView && (
