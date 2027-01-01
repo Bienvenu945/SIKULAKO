@@ -39,6 +39,9 @@ jobs:
       - name: Run automated security test suite
         run: npm run test:security
 
+      - name: Run update & cache lifecycle test suite
+        run: npm run test:updates
+
       - name: Check for accidentally committed secrets
         run: |
           if grep -rnIE 'AIza[0-9A-Za-z\-_]{35}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' src/ index.html vercel.json public/; then

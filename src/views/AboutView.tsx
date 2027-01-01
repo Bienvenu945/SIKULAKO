@@ -1,13 +1,17 @@
 import React from 'react';
-import {ArrowUpRight, Mail} from 'lucide-react';
-import pkg from '../../package.json';
+import {ArrowUpRight, Loader2, Mail, RefreshCw} from 'lucide-react';
 import {BrandMark} from '../components/BrandMark';
+import {APP_VERSION_INFO, formatVersionLabel} from '../config/appVersion';
 import type {TranslationDict} from '../i18n/translations';
+import type {ServiceWorkerLifecycleState, UpdateDiagnostics, UpdateStatus} from '../services/updateManager';
 import type {Language} from '../types/siku';
 
 interface AboutViewProps {
   t: TranslationDict;
   language: Language;
+  updateDiagnostics?: UpdateDiagnostics;
+  onCheckForUpdates?: () => Promise<void>;
+  onApplyUpdate?: () => Promise<void>;
 }
 
 const ABOUT_COPY: Record<
@@ -28,6 +32,21 @@ const ABOUT_COPY: Record<
     linksLabel: string;
     appUrlLabel: string;
     repoUrlLabel: string;
+    diagTitle: string;
+    diagSubtitle: string;
+    diagStatusLabel: string;
+    diagSwLabel: string;
+    diagOfflineLabel: string;
+    diagLastCheckLabel: string;
+    diagNeverChecked: string;
+    diagYes: string;
+    diagNo: string;
+    diagCheckBtn: string;
+    diagCheckingBtn: string;
+    diagApplyBtn: string;
+    diagStatusMap: Record<UpdateStatus, string>;
+    diagSwMap: Record<ServiceWorkerLifecycleState, string>;
+    diagGuardWarning: string;
   }
 > = {
   fr: {
@@ -40,7 +59,7 @@ const ABOUT_COPY: Record<
     features: [
       {name: 'Compte à rebours', detail: 'Calcul en temps réel et renouvellement annuel automatique.'},
       {name: 'Souvenirs personnels', detail: 'Galerie privée stockée directement sur votre appareil.'},
-      {name: 'Personnalisation', detail: 'Thèmes clairs, sombres ou sur mesure, et trois langues.'},
+      {name: 'Personnalisation', detail: 'Thèmes sombres sur mesure et trois langues.'},
       {name: 'Partage', detail: 'Lien autonome, code QR téléchargeable, carte 9:16 et mur de vœux.'},
       {name: 'Expérience anniversaire', detail: 'Mode célébration dédié le jour venu.'},
     ],
@@ -54,6 +73,37 @@ const ABOUT_COPY: Record<
     linksLabel: 'Ressources',
     appUrlLabel: 'sikulako.vercel.app',
     repoUrlLabel: 'GitHub · Bienvenu945/SIKULAKO',
+    diagTitle: 'Mises à jour & cache',
+    diagSubtitle: 'Vérifiez l’état de la version installée sans toucher à vos données locales.',
+    diagStatusLabel: 'État',
+    diagSwLabel: 'Cache hors ligne',
+    diagOfflineLabel: 'Prêt hors ligne',
+    diagLastCheckLabel: 'Dernière vérification',
+    diagNeverChecked: 'Pas encore effectuée',
+    diagYes: 'Oui',
+    diagNo: 'En attente',
+    diagCheckBtn: 'Vérifier les mises à jour',
+    diagCheckingBtn: 'Vérification…',
+    diagApplyBtn: 'Mettre à jour',
+    diagStatusMap: {
+      idle: 'En veille',
+      checking: 'Vérification en cours',
+      available: 'Nouvelle version disponible',
+      updating: 'Mise à jour en cours',
+      'up-to-date': 'À jour',
+      offline: 'Hors ligne',
+      error: 'Erreur de vérification',
+    },
+    diagSwMap: {
+      unsupported: 'Non pris en charge',
+      'disabled-dev': 'Désactivé en mode développement',
+      registering: 'Initialisation',
+      active: 'Actif',
+      waiting: 'Nouvelle version en attente',
+      error: 'Erreur du service de cache',
+    },
+    diagGuardWarning:
+      'Le rechargement automatique a été suspendu pour éviter une boucle. Utilisez le bouton « Mettre à jour ».',
   },
   en: {
     intro:
@@ -65,7 +115,7 @@ const ABOUT_COPY: Record<
     features: [
       {name: 'Countdown', detail: 'Live timezone-aware clock with automatic annual renewal.'},
       {name: 'Personal memories', detail: 'Private gallery kept directly on your device.'},
-      {name: 'Personalization', detail: 'Light, dark, and custom themes across three languages.'},
+      {name: 'Personalization', detail: 'Custom dark themes across three languages.'},
       {name: 'Sharing', detail: 'Self-contained link, downloadable QR code, 9:16 card, and wishes wall.'},
       {name: 'Birthday experience', detail: 'Dedicated celebration view when the day arrives.'},
     ],
@@ -79,6 +129,37 @@ const ABOUT_COPY: Record<
     linksLabel: 'Resources',
     appUrlLabel: 'sikulako.vercel.app',
     repoUrlLabel: 'GitHub · Bienvenu945/SIKULAKO',
+    diagTitle: 'Updates & cache',
+    diagSubtitle: 'Inspect the installed build state without affecting your local data.',
+    diagStatusLabel: 'Status',
+    diagSwLabel: 'Offline cache',
+    diagOfflineLabel: 'Offline ready',
+    diagLastCheckLabel: 'Last check',
+    diagNeverChecked: 'Not checked yet',
+    diagYes: 'Yes',
+    diagNo: 'Pending',
+    diagCheckBtn: 'Check for updates',
+    diagCheckingBtn: 'Checking…',
+    diagApplyBtn: 'Update',
+    diagStatusMap: {
+      idle: 'Idle',
+      checking: 'Checking',
+      available: 'New version available',
+      updating: 'Updating',
+      'up-to-date': 'Up to date',
+      offline: 'Offline',
+      error: 'Check error',
+    },
+    diagSwMap: {
+      unsupported: 'Unsupported',
+      'disabled-dev': 'Disabled in development',
+      registering: 'Initializing',
+      active: 'Active',
+      waiting: 'New version waiting',
+      error: 'Cache worker error',
+    },
+    diagGuardWarning:
+      'Automatic reload was paused to prevent a loop. Use the "Update" button.',
   },
   sw: {
     intro:
@@ -90,7 +171,7 @@ const ABOUT_COPY: Record<
     features: [
       {name: 'Kihesabu siku', detail: 'Hesabu ya muda halisi na kurudia kila mwaka peke yake.'},
       {name: 'Kumbukumbu binafsi', detail: 'Picha zako zinahifadhiwa moja kwa moja kwenye kifaa chako.'},
-      {name: 'Ubinafsishaji', detail: 'Mandhari za mwanga, giza au rangi zako, na lugha tatu.'},
+      {name: 'Ubinafsishaji', detail: 'Mandhari za giza zinazobadilishwa na lugha tatu.'},
       {name: 'Kushiriki', detail: 'Kiungo kinachojitegemea, QR ya kupakua, kadi 9:16 na ukuta wa matakwa.'},
       {name: 'Sherehe', detail: 'Mwonekano maalum wa sherehe siku ikifika.'},
     ],
@@ -104,12 +185,66 @@ const ABOUT_COPY: Record<
     linksLabel: 'Viungo',
     appUrlLabel: 'sikulako.vercel.app',
     repoUrlLabel: 'GitHub · Bienvenu945/SIKULAKO',
+    diagTitle: 'Masasisho na hifadhi',
+    diagSubtitle: 'Angalia hali ya toleo bila kuathiri data zako kwenye kifaa.',
+    diagStatusLabel: 'Hali',
+    diagSwLabel: 'Hifadhi ya nje ya mtandao',
+    diagOfflineLabel: 'Tayari nje ya mtandao',
+    diagLastCheckLabel: 'Ukaguzi wa mwisho',
+    diagNeverChecked: 'Bado haijakaguliwa',
+    diagYes: 'Ndiyo',
+    diagNo: 'Inasubiri',
+    diagCheckBtn: 'Kagua masasisho',
+    diagCheckingBtn: 'Inakagua…',
+    diagApplyBtn: 'Sasisha',
+    diagStatusMap: {
+      idle: 'Imetulia',
+      checking: 'Inakagua',
+      available: 'Toleo jipya linapatikana',
+      updating: 'Inasasisha',
+      'up-to-date': 'Imesasishwa',
+      offline: 'Nje ya mtandao',
+      error: 'Hitilafu ya ukaguzi',
+    },
+    diagSwMap: {
+      unsupported: 'Haitumiki',
+      'disabled-dev': 'Imezimwa katika majaribio',
+      registering: 'Inaanza',
+      active: 'Inafanya kazi',
+      waiting: 'Toleo jipya linasubiri',
+      error: 'Hitilafu ya huduma',
+    },
+    diagGuardWarning:
+      'Kupakia upya peke yake kumesitishwa kuzuia mzunguko. Tumia kitufe cha « Sasisha ».',
   },
 };
 
-export const AboutView: React.FC<AboutViewProps> = ({t, language}) => {
+function formatLastChecked(iso: string | null, language: Language, fallback: string): string {
+  if (!iso) return fallback;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return fallback;
+  const locale = language === 'fr' ? 'fr-FR' : language === 'sw' ? 'sw-KE' : 'en-US';
+  return date.toLocaleString(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    day: '2-digit',
+    month: 'short',
+  });
+}
+
+export const AboutView: React.FC<AboutViewProps> = ({
+  t,
+  language,
+  updateDiagnostics,
+  onCheckForUpdates,
+  onApplyUpdate,
+}) => {
   const copy = ABOUT_COPY[language];
-  const appVersion = typeof pkg.version === 'string' && pkg.version ? pkg.version : '0.0.0';
+  const versionText = formatVersionLabel(APP_VERSION_INFO);
+  const isChecking = updateDiagnostics?.status === 'checking';
+  const isUpdating = updateDiagnostics?.status === 'updating';
+  const updateReady =
+    updateDiagnostics?.status === 'available' || updateDiagnostics?.status === 'updating';
 
   return (
     <article className="siku-enter mx-auto max-w-3xl space-y-12 md:space-y-14">
@@ -170,7 +305,7 @@ export const AboutView: React.FC<AboutViewProps> = ({t, language}) => {
         </h2>
         <dl className="divide-y divide-[var(--sl-border)] text-sm">
           <InfoRow label={copy.appLabel} value="SIKU LAKO" />
-          <InfoRow label={copy.versionLabel} value={appVersion} mono />
+          <InfoRow label={copy.versionLabel} value={versionText} mono />
           <InfoRow label={copy.languagesLabel} value="Français · English · Swahili" />
           <InfoRow label={copy.licenseLabel} value={copy.licenseValue} />
           <div className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -211,6 +346,100 @@ export const AboutView: React.FC<AboutViewProps> = ({t, language}) => {
           </div>
         </dl>
       </section>
+
+      {/* E. Mises à jour & diagnostic du cache */}
+      {updateDiagnostics && (
+        <section className="siku-glass-secondary space-y-5 rounded-3xl p-6 sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-1">
+              <h2 className="font-display text-lg font-semibold text-[var(--sl-text)]">
+                {copy.diagTitle}
+              </h2>
+              <p className="text-xs leading-relaxed text-[var(--sl-text-muted)]">
+                {copy.diagSubtitle}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {onCheckForUpdates && (
+                <button
+                  type="button"
+                  disabled={isChecking || isUpdating}
+                  onClick={() => {
+                    void onCheckForUpdates();
+                  }}
+                  className="siku-btn-secondary inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium whitespace-nowrap disabled:opacity-60"
+                >
+                  {isChecking ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <RefreshCw className="h-3.5 w-3.5" />
+                  )}
+                  <span>{isChecking ? copy.diagCheckingBtn : copy.diagCheckBtn}</span>
+                </button>
+              )}
+              {updateReady && onApplyUpdate && (
+                <button
+                  type="button"
+                  disabled={isUpdating}
+                  onClick={() => {
+                    void onApplyUpdate();
+                  }}
+                  className="siku-btn-primary inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold whitespace-nowrap disabled:opacity-60"
+                >
+                  {isUpdating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{copy.diagApplyBtn}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <dl className="divide-y divide-[var(--sl-border)] text-xs sm:text-sm">
+            <InfoRow
+              label={copy.diagStatusLabel}
+              value={copy.diagStatusMap[updateDiagnostics.status]}
+            />
+            <InfoRow
+              label={copy.diagSwLabel}
+              value={copy.diagSwMap[updateDiagnostics.swState]}
+            />
+            <InfoRow
+              label={copy.diagOfflineLabel}
+              value={updateDiagnostics.offlineReady ? copy.diagYes : copy.diagNo}
+            />
+            <InfoRow
+              label={copy.diagLastCheckLabel}
+              value={formatLastChecked(
+                updateDiagnostics.lastCheckedAt,
+                language,
+                copy.diagNeverChecked,
+              )}
+              mono
+            />
+            {updateDiagnostics.availableVersion && (
+              <InfoRow
+                label={copy.versionLabel}
+                value={`v${updateDiagnostics.availableVersion}${
+                  updateDiagnostics.availableBuildId
+                    ? ` · ${updateDiagnostics.availableBuildId}`
+                    : ''
+                }`}
+                mono
+              />
+            )}
+          </dl>
+
+          {updateDiagnostics.reloadBlockedByGuard && (
+            <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-[var(--sl-text)]">
+              {copy.diagGuardWarning}
+            </p>
+          )}
+          {updateDiagnostics.errorMessage && !updateDiagnostics.reloadBlockedByGuard && (
+            <p className="font-mono-num text-[11px] text-[var(--sl-text-muted)]">
+              {updateDiagnostics.errorMessage}
+            </p>
+          )}
+        </section>
+      )}
     </article>
   );
 };

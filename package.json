@@ -10,7 +10,8 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "test:security": "tsx --test tests/security.test.ts",
-    "security:check": "npm run lint && npm run test:security && npm run build"
+    "test:updates": "tsx --test tests/updateLifecycle.test.ts",
+    "security:check": "npm run lint && npm run test:security && npm run test:updates && npm run build"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^6.0.3",

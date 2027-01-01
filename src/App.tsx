@@ -11,6 +11,9 @@ import {
   WifiOff,
 } from 'lucide-react';
 import {BrandMark} from './components/BrandMark';
+import {PWAInstallButton} from './components/PWAInstallButton';
+import {UpdatePrompt} from './components/UpdatePrompt';
+import {useAppUpdate} from './hooks/useAppUpdate';
 import {useOnlineStatus} from './hooks/useOnlineStatus';
 import {EXTRA_TRANSLATIONS} from './i18n/extraTranslations';
 import {TRANSLATIONS} from './i18n/translations';
@@ -124,6 +127,9 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   const demoModeActive = demoSession !== null;
+  const hasUnsavedChanges =
+    view === 'create' || view === 'onboarding' || pendingWishImport !== null;
+  const appUpdate = useAppUpdate({hasUnsavedChanges});
 
   const showToast = useCallback((text: string) => {
     setToast(text);
@@ -360,7 +366,9 @@ export default function App() {
 
   const navigate = useCallback((next: AppView) => {
     setView(next);
-    window.scrollTo({top: 0, behavior: 'smooth'});
+    if (window.scrollY > 0) {
+      window.scrollTo({top: 0, behavior: 'auto'});
+    }
   }, []);
 
   const handleEnterDemo = useCallback(() => {
@@ -858,8 +866,9 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Single primary action */}
-          <div className="flex shrink-0 items-center">
+          {/* Zone 3: Direct Install button (always visible at top) + primary action */}
+          <div className="flex shrink-0 items-center gap-2">
+            <PWAInstallButton t={t} variant="header" onUnavailable={showToast} />
             {guestLink.active ? (
               <button
                 type="button"
@@ -880,7 +889,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleOpenCreate}
-                className="siku-btn-primary inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold whitespace-nowrap"
+                className="siku-btn-primary inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap sm:px-4"
               >
                 <Plus className="h-3.5 w-3.5 shrink-0" />
                 <span>{t.nav.newEvent}</span>
@@ -1082,6 +1091,7 @@ export default function App() {
             }}
             onEnterDemo={handleEnterDemo}
             onExitDemo={handleExitDemo}
+            onNotify={showToast}
           />
         )}
 
@@ -1120,7 +1130,15 @@ export default function App() {
           />
         )}
 
-        {view === 'about' && !demoModeActive && <AboutView t={t} language={language} />}
+        {view === 'about' && !demoModeActive && (
+          <AboutView
+            t={t}
+            language={language}
+            updateDiagnostics={appUpdate.diagnostics}
+            onCheckForUpdates={() => appUpdate.checkForUpdates(true)}
+            onApplyUpdate={appUpdate.applyUpdate}
+          />
+        )}
       </main>
 
       {/* Quiet Editorial Footer — creator attribution hidden strictly inside Demo Mode */}
@@ -1302,6 +1320,18 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <UpdatePrompt
+        language={language}
+        diagnostics={appUpdate.diagnostics}
+        updateAvailable={appUpdate.updateAvailable}
+        snoozed={appUpdate.snoozed}
+        hasUnsavedChanges={hasUnsavedChanges}
+        offlineReadyToast={appUpdate.offlineReadyToast}
+        onApplyUpdate={appUpdate.applyUpdate}
+        onSnooze={appUpdate.snoozeUpdate}
+        onDismissOfflineReady={appUpdate.dismissOfflineReady}
+      />
     </div>
   );
 }

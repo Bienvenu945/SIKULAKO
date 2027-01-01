@@ -2,7 +2,6 @@ import React from 'react';
 import {ArrowRight, ArrowUpRight, Palette, UserPlus} from 'lucide-react';
 import {LanguageSelector} from '../components/LanguageSelector';
 import {OfficialCoverArt} from '../components/OfficialCoverArt';
-import {PWAInstallButton} from '../components/PWAInstallButton';
 import {EXTRA_TRANSLATIONS} from '../i18n/extraTranslations';
 import {formatMonthDay, type TranslationDict} from '../i18n/translations';
 import type {AppView, CountdownResult, EventRecord, Language} from '../types/siku';
@@ -87,8 +86,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <span>{activeEvent.isDemo ? t.home.ctaPrimary : tx.setupMySpace}</span>
                 {activeEvent.isDemo && <ArrowRight className="h-4 w-4 shrink-0" />}
               </button>
-
-              <PWAInstallButton t={t} variant="button" />
             </div>
           </div>
 
@@ -120,7 +117,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('countdown')}
-            className="siku-glass-primary siku-glass-interactive group relative block h-full min-h-[340px] w-full overflow-hidden rounded-[28px] p-2 text-left lg:min-h-[440px]"
+            className="siku-glass-primary siku-glass-interactive sl-glass-sheen group relative block h-full min-h-[340px] w-full overflow-hidden rounded-[28px] p-2 text-left lg:min-h-[440px]"
             aria-label={t.home.openCountdown}
           >
             <div className="relative h-full min-h-[324px] w-full overflow-hidden rounded-[20px] lg:min-h-[424px]">

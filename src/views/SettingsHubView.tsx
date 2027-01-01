@@ -27,6 +27,7 @@ interface SettingsHubViewProps {
   onStartOnboarding: () => void;
   onEnterDemo: () => void;
   onExitDemo: () => void;
+  onNotify?: (message: string) => void;
 }
 
 export const SettingsHubView: React.FC<SettingsHubViewProps> = ({
@@ -39,6 +40,7 @@ export const SettingsHubView: React.FC<SettingsHubViewProps> = ({
   onStartOnboarding,
   onEnterDemo,
   onExitDemo,
+  onNotify,
 }) => {
   const tx = EXTRA_TRANSLATIONS[language];
 
@@ -126,7 +128,7 @@ export const SettingsHubView: React.FC<SettingsHubViewProps> = ({
           <h2 className="sl-h2 text-[var(--sl-text)]">{t.settings.pwaSection}</h2>
           <p className="text-sm text-[var(--sl-text-muted)]">{t.settings.pwaDesc}</p>
         </div>
-        <PWAInstallButton t={t} variant="card" />
+        <PWAInstallButton t={t} variant="card" onUnavailable={onNotify} />
       </section>
     </div>
   );
