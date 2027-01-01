@@ -1,0 +1,6 @@
+{
+  "name": "SIKU LAKO",
+  "description": "Your day. Your moment. Compte à rebours d'anniversaire personnalisé, galerie de souvenirs privée et partage sécurisé en français, anglais et swahili.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
