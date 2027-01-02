@@ -10,7 +10,7 @@ import {
   Share2,
   Smartphone,
 } from 'lucide-react';
-import {ConfettiCanvas} from '../components/ConfettiCanvas';
+import {BirthdayCelebration} from '../components/BirthdayCelebration';
 import {OfficialCoverArt} from '../components/OfficialCoverArt';
 import {WhatsAppCardStudio} from '../components/WhatsAppCardStudio';
 import {EXTRA_TRANSLATIONS} from '../i18n/extraTranslations';
@@ -57,19 +57,12 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
 }) => {
   const tx = EXTRA_TRANSLATIONS[language];
   const [previewBirthday, setPreviewBirthday] = useState(false);
-  const [confettiKey, setConfettiKey] = useState(1);
   const [cardStudioOpen, setCardStudioOpen] = useState(false);
 
   const showBirthdayMode = (countdown.isBirthdayToday && !nextYearScheduled) || previewBirthday;
   const formattedDayMonth = formatMonthDay(event.eventDay, event.eventMonth, language);
 
-  const handleTogglePreview = () => {
-    setPreviewBirthday((prev) => {
-      const next = !prev;
-      if (next) setConfettiKey((k) => k + 1);
-      return next;
-    });
-  };
+  const handleTogglePreview = () => setPreviewBirthday((prev) => !prev);
 
   const daysText = pad2(countdown.days);
   const hoursText = pad2(countdown.hours);
@@ -78,7 +71,6 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
 
   return (
     <div className="siku-enter relative space-y-8 md:space-y-10">
-      <ConfettiCanvas active={showBirthdayMode} triggerKey={confettiKey} />
 
       {/* Compact Atmospheric Stage Header */}
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -157,6 +149,8 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                 </p>
               </div>
 
+              <BirthdayCelebration language={language} />
+
               <p className="mx-auto max-w-xl text-base leading-relaxed text-[var(--sl-text-muted)] md:text-lg">
                 {event.personalMessage || t.countdown.birthday.wishLine}
               </p>
@@ -172,15 +166,6 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                     <span>{t.countdown.birthday.viewMemories}</span>
                   </button>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => setConfettiKey((k) => k + 1)}
-                  className="siku-btn-secondary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-medium whitespace-nowrap"
-                >
-                  <PartyPopper className="h-4 w-4 shrink-0" />
-                  <span>{t.countdown.birthday.replayConfetti}</span>
-                </button>
 
                 {previewBirthday ? (
                   <button

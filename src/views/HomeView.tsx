@@ -7,6 +7,12 @@ import {formatMonthDay, type TranslationDict} from '../i18n/translations';
 import type {AppView, CountdownResult, EventRecord, Language} from '../types/siku';
 import {pad2} from '../utils/dateCountdown';
 
+const CREATE_ACCOUNT_LABEL: Record<Language, string> = {
+  fr: 'Créer un compte',
+  en: 'Create account',
+  sw: 'Fungua akaunti',
+};
+
 interface HomeViewProps {
   t: TranslationDict;
   language: Language;
@@ -86,6 +92,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <span>{activeEvent.isDemo ? t.home.ctaPrimary : tx.setupMySpace}</span>
                 {activeEvent.isDemo && <ArrowRight className="h-4 w-4 shrink-0" />}
               </button>
+
+              {/* The account screen is not available in demo mode */}
+              {!demoModeActive && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('account')}
+                  className="siku-btn-secondary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-medium whitespace-nowrap"
+                >
+                  {CREATE_ACCOUNT_LABEL[language]}
+                </button>
+              )}
             </div>
           </div>
 
