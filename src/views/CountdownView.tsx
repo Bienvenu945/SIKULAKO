@@ -149,7 +149,7 @@ export const CountdownView: React.FC<CountdownViewProps> = ({
                 </p>
               </div>
 
-              <BirthdayCelebration language={language} />
+              <BirthdayCelebration language={language} name={event.fullName} />
 
               <p className="mx-auto max-w-xl text-base leading-relaxed text-[var(--sl-text-muted)] md:text-lg">
                 {event.personalMessage || t.countdown.birthday.wishLine}
